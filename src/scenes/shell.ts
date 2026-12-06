@@ -103,10 +103,11 @@ const layoutFor = (h: number) => {
     const pillsY = BEZEL_BOX.y1 + 48;
     const top = pillsY + 42;
     const room = h - top;
-    // the d-pad and A/B sit a little higher, the stick stays low: more room between them
-    const low = top + room * 0.36;
-    const cy = top + Math.max(26, room * 0.24);
-    const stickY = Math.min(h - 52, low + 118);
+    // d-pad row and stick share the room evenly: the same gap above, between and below
+    const g = Math.max(14, Math.min(96, (room - 120 - 104) / 3));
+    const cy = top + g + 60;
+    const stickY = Math.min(h - 56, cy + 60 + g + 52);
+    const low = stickY;
     return {
         seam: BEZEL_BOX.y1 + 24,
         DPAD: { x: 100, y: cy },
@@ -115,7 +116,7 @@ const layoutFor = (h: number) => {
         B: { x: 268, y: cy + 20 },
         SELECT: { x: 170, y: pillsY },
         START: { x: 250, y: pillsY },
-        SPEAKER: { x: 318, y: Math.min(h - 84, low + room * 0.3) },
+        SPEAKER: { x: 318, y: Math.min(h - 84, stickY - 24) },
     };
 };
 

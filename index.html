@@ -16,7 +16,9 @@
     <title>Quesillo Console</title>
     <style>
       html, body { margin: 0; height: 100%; background: #0b0710; overflow: hidden; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
-      #app { width: 100vw; height: 100vh; }
+      /* The installed app draws under the status bar: keep the game inside the safe area, and the
+         console's yellow behind it fills the notch and the home-indicator strip. */
+      #app { position: fixed; left: 0; right: 0; top: env(safe-area-inset-top, 0px); bottom: env(safe-area-inset-bottom, 0px); }
     </style>
   </head>
   <body>

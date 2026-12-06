@@ -35,7 +35,10 @@ const juego = new URLSearchParams(location.search).get('juego');
 const first = juego === 'mitosis' ? 'Mitosis' : juego === 'tanquetas' ? 'Tanquetas' : juego === 'robanavidad' ? 'Robanavidad' : juego === 'volcanazo' ? 'Volcanazo' : juego === 'carreta' ? 'Carreta' : juego === 'linfocito' ? 'Title' : 'Menu';
 
 // Anything left around the canvas on a phone is the console's colour too.
-if (MOBILE) document.documentElement.style.background = document.body.style.background = '#f0c419';
+if (MOBILE) {
+    document.documentElement.style.background = document.body.style.background = '#f0c419';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#f0c419');
+}
 
 // On a phone the game sits inside a handheld console, drawn over every scene.
 registerGameSystem('consola', () => {
