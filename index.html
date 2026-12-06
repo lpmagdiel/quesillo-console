@@ -19,6 +19,8 @@
       /* The installed app draws under the status bar: keep the game inside the safe area, and the
          console's yellow behind it fills the notch and the home-indicator strip. */
       #app { position: fixed; left: 0; right: 0; top: env(safe-area-inset-top, 0px); bottom: env(safe-area-inset-bottom, 0px); }
+      /* on a phone, a little extra room under the status bar so the battery text is never covered */
+      @media (pointer: coarse) { #app { top: calc(env(safe-area-inset-top, 0px) + 8px); } }
     </style>
   </head>
   <body>
