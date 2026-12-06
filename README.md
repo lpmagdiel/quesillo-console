@@ -1,2 +1,113 @@
-# quesillo-console
-emulacion de una consola retro usando el motor de juegos NacatamalOn https://github.com/nacatamalcore/nacatamalon
+# Quesillo Console · 6 juegos
+
+Emulación de una consola retro usando el motor de juegos [NacatamalOn](https://github.com/nacatamalcore/nacatamalon).
+
+Quesillo Console ([quesilloconsole.com](https://quesilloconsole.com)): una consola de bolsillo en pixel art
+hecha con el motor [NacatamalOn](https://nacatamalon.com/).
+Al encenderla aparece un menú para elegir entre cinco juegos:
+
+- **Linfocito T**: eres un linfocito T que recorre el cuerpo humano eliminando virus (todo lo de abajo).
+- **Mitosis**: puzle de bloques que caen, hechos de células. Cada fila completa es tejido que se divide.
+  Cruceta o joystick para mover, arriba suelta la pieza, abajo acelera, A gira, B gira al revés.
+- **Tanquetas**: batalla de tanques vista desde arriba. Defiende el nacatamal de las oleadas enemigas
+  en mapas procedurales de adobe (se rompe), piedra, ríos y milpas (te esconden). A o B disparan.
+- **Robanavidad**: carreras vistas desde arriba, con historia. Santa se saltó el barrio otra vez y
+  Toña lo persigue en su bici, la Chispa, para quitarle los regalos. Tres etapas (barrio, desierto,
+  montaña nevada) con escenas entre ellas. A o arriba pedalea, B o abajo frena; atrapa los regalos
+  que se le caen y esquiva el carbón explosivo. En las escenas, A avanza y START las salta.
+- **Volcanazo**: volcano boarding en el Cerro Negro, cerca de León (Nicaragua). Luna llega a León,
+  Don Chepe la guía y bajan el volcán en tabla en tres bajadas (ladera norte, la grieta caliente y
+  una tormenta de ceniza). Peligros: rocas, fumarolas, grietas, piedras rodantes y viento. Cruceta
+  gira, A salta (en el aire, gira o pulsa arriba para trucos), B frena y abajo te agacha. Junta
+  obsidianas, gana medallas por tiempo y desbloquea tablas (formica con 25 obsidianas, lava al
+  terminar la historia).
+- **Carreta Nahualt**: basada en la leyenda nicaragüense. Medianoche, Chema vuelve de las fiestas y
+  la carreta de la Muerte (bueyes flacos, ruedas que crujen) lo persigue por las calles, vista desde
+  arriba. Tres pueblos: Sutiaba (León), Masaya y Granada, con escenas entre ellos. Cruceta o joystick
+  para moverte, B corre (gasta aliento), A lanza una botella de Joyita: se la quitas a los borrachos
+  dormidos y, si le das a la carreta, la frena unos segundos. Cuando la carreta está cerca te roba la
+  vida. Gana encontrando la casa con la puerta abierta (en Granada, la iglesia). Si tardas, un perro
+  ladra y aparece una flecha hacia la puerta.
+
+El LED de energía de la consola muestra la batería real del teléfono (rojo, naranja, amarillo,
+verde; parpadea suave mientras carga) con la Battery Status API. Safari (iPhone, Mac) y Firefox no
+la tienen: ahí el LED se queda verde.
+
+En cada juego, START pausa y B en la pausa o en su portada vuelve al menú. `?juego=mitosis`,
+`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta` o `?juego=linfocito` en la dirección saltan el menú.
+
+## Cómo jugar
+
+```bash
+npm install
+npm run dev
+```
+
+Abre la dirección que muestra Vite (normalmente http://localhost:5173).
+
+- **Mover:** WASD o flechas
+- **Disparar granzimas:** clic del ratón (apunta al cursor) o Espacio / J (hacia donde miras)
+- **Impulso:** Shift o L
+- **Pausa:** P, Esc o Enter
+- **Música:** M la apaga o la enciende (en cualquier pantalla)
+- En el título: **C** activa el efecto CRT, **B** borra la memoria inmunológica
+- `?nivel=3` en la dirección empieza directamente en ese nivel
+
+## En el móvil
+
+Abre la misma dirección en el teléfono (con `pnpm dev --host` o `npm run dev -- --host`, Vite muestra
+una dirección de tu red local). En pantallas táctiles el juego aparece dentro de una consola portátil
+dibujada con el motor, en vertical:
+
+- **Cruceta o joystick:** moverse (el joystick, debajo de la cruceta, es analógico: si lo empujas poco, vas despacio)
+- **A:** disparar (apunta solo al virus más cercano)
+- **B:** impulso
+- **START:** pausa · **SELECT:** música
+
+`?movil` en la dirección fuerza la consola en el escritorio y `?escritorio` la quita en el teléfono.
+También funciona con un mando (cruceta/stick, A, B, Start, Select).
+
+## Reglas
+
+1. Cada disparo **encoge** al virus. Si lo dejas en paz, vuelve a crecer, y si es grande **se replica**.
+2. Cuando es **más pequeño que tú** aparece un anillo verde: tócalo para **absorberlo**.
+3. Lo absorbido queda en tu **memoria inmunológica**: contra ese tipo haces x2 de daño (hasta x3) y te hace la mitad de daño al tocarte.
+4. Absorber te cura un poco y te hace crecer, así puedes absorber virus más grandes.
+5. La memoria se guarda en el navegador entre partidas, como una vacuna.
+
+## Patógenos (dibujados según su forma real)
+
+| Patógeno | Forma | Comportamiento |
+|---|---|---|
+| Coronavirus (SARS-CoV-2) | esfera con corona de espículas S | deriva lenta |
+| Influenza | envoltura con hemaglutinina y neuraminidasa | se tambalea rápido |
+| Bacteriófago T4 | cabeza icosaédrica, cola y patas | salta hacia ti |
+| VIH | esfera con gp120 y cápside cónica | te persigue (ataca a los T CD4) |
+| Ébola | filamento enroscado | serpentea |
+| Adenovirus | icosaedro con fibras | deriva |
+| E. coli | bastón con flagelos | nada y gira (run & tumble) |
+| Rotavirus | rueda de tres capas | deriva |
+
+## Niveles procedurales
+
+Cada nivel genera un tejido nuevo con un autómata celular (cuevas suavizadas) y recorre zonas:
+torrente sanguíneo, pulmones, intestino, ganglio linfático y cerebro. Cada zona tiene su paleta,
+sus patógenos típicos, su corriente y células flotando. Cada tercer nivel aparece un virus gigante.
+
+## Música
+
+Chiptune generada en código con el sintetizador NES del motor (`src/music.ts`). Cada zona del cuerpo
+tiene su tonalidad, acordes, tempo y batería, y la melodía se compone de forma procedural a partir del
+número de nivel, así que cada nivel suena distinto. También hay tema de título y de fin de partida.
+
+## Código
+
+- `src/art/sprites.ts`: todo el pixel art, dibujado en código
+- `src/data.ts`: tipos de virus y zonas del cuerpo
+- `src/world/map.ts`: generación y pintado del tejido
+- `src/scenes/level.ts`: el juego (disparos, encoger, absorber, memoria, replicación)
+- `src/scenes/hud.ts`, `title.ts`, `gameover.ts`: pantallas
+- `src/store.ts`: memoria inmunológica (guardada) y la partida actual
+- `src/scenes/menu.ts`: el menú de la consola
+- `src/scenes/mitosis.ts`, `src/scenes/tanquetas.ts`, `src/scenes/robanavidad.ts`, `src/scenes/volcanazo.ts`, `src/scenes/carreta.ts`: los otros juegos
+- `src/arcade/`: su pixel art, los controles de cuadrícula y sus récords

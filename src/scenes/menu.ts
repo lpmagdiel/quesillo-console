@@ -1,0 +1,165 @@
+import { createScene, createSprite, createText, getColor, useActions, useKeyboard, useScene, useSound, useUpdate } from 'nacatamalon';
+import { blitPixels, createPixelTexture, createPixels } from 'nacatamalon/pixels';
+import { MOBILE } from '../layout';
+import { MENU_PAD, SCREEN_H, SCREEN_W } from '../screen';
+import { makeTextures } from '../art/textures';
+import { TANK_LOOKS, drawCellBlock, drawDish, drawNacatamal, drawTank } from '../arcade/art';
+import { drawBikeSide } from '../arcade/race-art';
+import { drawVolcano } from '../arcade/volcano-art';
+import { drawCarreta } from '../arcade/cart-art';
+import { useArcadeInput } from '../arcade/input';
+import { arcadeStore, menuChoice } from '../arcade/store';
+import { memoryStore } from '../store';
+import { useScreenLook, useScreenOffset } from './look';
+import { useBackgroundMusic } from './bgm';
+import { MENU_THEME, composeSong } from '../music';
+
+/** Mitosis' icon: a few pieces stacked in a corner of the dish. */
+const drawMitosisIcon = () => {
+    const p = createPixels(40, 40);
+    const cells: [number, number, number][] = [
+        [0, 3, 0], [1, 3, 0], [2, 3, 0], [3, 3, 0],
+        [0, 2, 4], [1, 2, 4], [1, 1, 4], [2, 1, 4],
+        [3, 2, 2], [2, 2, 2], [3, 1, 2], [3, 0, 2],
+    ];
+    for (const [x, y, c] of cells) blitPixels(p, drawCellBlock(c), x * 10, y * 10);
+    return p;
+};
+
+const GAMES = [
+    { scene: 'Title', name: 'Linfocito', blurb: 'Encoge virus a disparos y absórbelos', color: '#e8f6ff' },
+    { scene: 'Mitosis', name: 'Mitosis', blurb: 'Encaja las células y completa filas de tejido', color: '#8cff8c' },
+    { scene: 'Tanquetas', name: 'Tanquetas', blurb: 'Defiende el nacatamal de las oleadas de tanques', color: '#ffd43b' },
+    { scene: 'Robanavidad', name: 'Robanavidad', blurb: 'Persigue a Santa en bici y roba sus regalos', color: '#ff6b6b' },
+    { scene: 'Volcanazo', name: 'Volcanazo', blurb: 'Baja el Cerro Negro de León en tabla', color: '#ff8c1a' },
+    { scene: 'Carreta', name: 'Carreta Nahualt', blurb: 'Huye de la carreta de la Muerte y escóndete', color: '#a0e0b0' },
+] as const;
+
+export const Menu = () => {
+    useScreenLook();
+    useScreenOffset(MENU_PAD);
+    const actions = useActions();
+    const keys = useKeyboard();
+    const scene = useScene();
+    const input = useArcadeInput();
+    const tex = makeTextures();
+    useBackgroundMusic(composeSong(MENU_THEME, 5));
+    const blip = useSound({ sfx: { preset: 'coin', pitch: 2.2, seed: 11, volume: 0.3 } });
+    const go = useSound({ sfx: { preset: 'jump', pitch: 1.2, seed: 4, volume: 0.4 } });
+
+    createSprite({ texture: createPixelTexture(drawDish(SCREEN_W, SCREEN_H, 7), { key: 'menu-bg' }), anchor: { x: 0, y: 0 }, transform: { y: -MENU_PAD } });
+    createText({ text: 'QUESILLO', style: { fontSize: 24 }, anchor: { x: 0.5, y: 0 }, transform: { x: SCREEN_W / 2 + 2, y: 12 }, tint: '#3a1030' });
+    const title = createText({ text: 'QUESILLO', style: { fontSize: 24 }, anchor: { x: 0.5, y: 0 }, transform: { x: SCREEN_W / 2, y: 10 }, tint: '#ffd43b' });
+    createText({ text: 'console  ·  elige un juego', anchor: { x: 0.5, y: 0 }, transform: { x: SCREEN_W / 2, y: 38 }, tint: '#a8c8dc' });
+
+    const icons = [
+        { texture: tex.tcell, scale: 2 },
+        { texture: createPixelTexture(drawMitosisIcon(), { key: 'menu-mitosis' }), scale: 1 },
+        { texture: createPixelTexture(drawTank(TANK_LOOKS.player, 0), { key: 'menu-tank' }), scale: 2 },
+        { texture: createPixelTexture(drawBikeSide(0), { key: 'menu-bike' }), scale: 1 },
+        { texture: createPixelTexture(drawVolcano(1), { key: 'menu-volcano' }), scale: 0.3 },
+        { texture: createPixelTexture(drawCarreta(0), { key: 'menu-carreta' }), scale: 0.75 },
+    ];
+    // a carousel: one game at a time in the middle, its neighbours peeking in at the sides
+    const CW = 132;
+    const CH = 92;
+    const CY = 98;
+    const STEP = 150;
+    const cards = GAMES.map((g, i) => {
+        const frame = createSprite({ width: CW, height: CH, tint: g.color });
+        const inside = createSprite({ width: CW - 8, height: CH - 8, tint: '#1a1428' });
+        const icon = createSprite({ texture: icons[i]!.texture });
+        return { frame, inside, icon, scale: icons[i]!.scale * 1.6 };
+    });
+    const base = createSprite({ texture: createPixelTexture(drawNacatamal(false), { key: 'menu-nacatamal' }) });
+    const arrows = ['◀', '▶'].map((t, i) => createText({ text: t, anchor: { x: 0.5, y: 0.5 }, transform: { x: SCREEN_W / 2 + (i ? 1 : -1) * (CW / 2 + 14), y: CY }, tint: '#ffd43b', zIndex: 5 }));
+    const dots = GAMES.map((_, i) => createSprite({ width: 4, height: 4, transform: { x: SCREEN_W / 2 + (i - (GAMES.length - 1) / 2) * 10, y: 150 }, tint: '#4a4460' }));
+    const name = createText({ text: '', style: { fontSize: 16 }, anchor: { x: 0.5, y: 0 }, transform: { x: SCREEN_W / 2, y: 157 }, tint: '#ffffff' });
+    const blurb = createText({ text: '', style: { maxWidth: SCREEN_W - 24, align: 'center' }, anchor: { x: 0.5, y: 0 }, transform: { x: SCREEN_W / 2, y: 176 }, tint: '#ffffff', font: 'nacatamalon:thin' });
+    const best = createText({ text: '', anchor: { x: 0.5, y: 0 }, transform: { x: SCREEN_W / 2, y: 188 }, tint: '#fff070', font: 'nacatamalon:thin' });
+    const press = createText({ text: MOBILE ? '◀ ▶ elegir   ·   A: jugar' : '◀ ▶ elegir   ·   Enter: jugar', anchor: { x: 0, y: 0 }, transform: { x: 6, y: 205 }, tint: '#a8c8dc', font: 'nacatamalon:thin' });
+
+    createText({ text: 'powered by: NacatamalOn', anchor: { x: 1, y: 0 }, transform: { x: SCREEN_W - 6, y: 205 }, tint: '#6a6080', font: 'nacatamalon:thin' });
+
+    let sel = menuChoice.index;
+    let target = sel; // keeps counting past the ends, so the carousel always turns the short way
+    let view = sel;
+    let leaving = 0;
+    const show = () => {
+        name.text = GAMES[sel]!.name;
+        name.tint = getColor(GAMES[sel]!.color);
+        blurb.text = GAMES[sel]!.blurb;
+        best.text =
+            sel === 0
+                ? 'Mejor nivel: ' + (memoryStore.state.bestLevel || '-')
+                : sel === 1
+                  ? 'Récord: ' + (arcadeStore.state.mitosis || '-')
+                  : sel === 2
+                    ? 'Récord: ' + (arcadeStore.state.tanquetas || '-') + '   ·   Nivel: ' + (arcadeStore.state.tanquetasLevel || '-')
+                    : sel === 3
+                      ? 'Récord: ' + (arcadeStore.state.robanavidad || '-') + ' regalos' + (arcadeStore.state.robanavidadStage > 3 ? '   ·   ¡Historia completa!' : '')
+                      : sel === 4
+                        ? 'Récord: ' + (arcadeStore.state.volcanazo || '-') + '   ·   Obsidianas: ' + arcadeStore.state.obsidianas
+                        : 'Pueblos superados: ' + arcadeStore.state.carretaStage + '/3' + (arcadeStore.state.carreta ? '   ·   ¡Leyenda vencida!' : '');
+        dots.forEach((d, i) => (d.tint = getColor(i === sel ? GAMES[sel]!.color : '#4a4460')));
+    };
+    show();
+
+    const n = GAMES.length;
+    useUpdate((delta, time) => {
+        input.poll();
+        title.tint = getColor(Math.sin(time * 3) > 0.92 ? '#ffffff' : '#ffd43b');
+        view += (target - view) * Math.min(1, delta * 10);
+        cards.forEach((c, i) => {
+            // where this card sits relative to the middle, wrapped around
+            let slot = (((i - view) % n) + n) % n;
+            if (slot > n / 2) slot -= n;
+            const away = Math.min(1, Math.abs(slot));
+            const k = 1 - away * 0.35;
+            const x = SCREEN_W / 2 + slot * STEP;
+            const bob = away < 0.1 ? Math.sin(time * 4) * 1.5 : 0;
+            const on = Math.abs(slot) < 1.6;
+            for (const sp of [c.frame, c.inside, c.icon]) {
+                sp.visible = on;
+                sp.transform.x = x;
+                sp.zIndex = away < 0.5 ? 3 : 1;
+            }
+            c.frame.transform.y = c.inside.transform.y = CY + bob;
+            c.frame.transform.scaleX = c.frame.transform.scaleY = k;
+            c.inside.transform.scaleX = c.inside.transform.scaleY = k;
+            c.icon.transform.y = CY + bob + (away < 0.1 ? Math.sin(time * 6) * 2 : 0);
+            c.icon.transform.scaleX = c.icon.transform.scaleY = c.scale * k;
+            c.icon.zIndex = away < 0.5 ? 4 : 2;
+            c.frame.tint = getColor(away < 0.5 ? GAMES[i]!.color : '#3a3450');
+            c.icon.tint = getColor(away < 0.5 ? '#ffffff' : '#6a6080');
+            if (i === 2) {
+                base.visible = on;
+                base.transform.x = x + 26 * k;
+                base.transform.y = CY + bob + 14 * k;
+                base.transform.scaleX = base.transform.scaleY = 1.6 * k;
+                base.tint = c.icon.tint;
+                base.zIndex = c.icon.zIndex + 1;
+            }
+        });
+        arrows.forEach((a, i) => (a.transform.x = SCREEN_W / 2 + (i ? 1 : -1) * (CW / 2 + 12 + Math.max(0, Math.sin(time * 5)) * 2)));
+        press.visible = leaving > 0 || Math.floor(time * 2) % 2 === 0;
+        if (leaving > 0) {
+            leaving -= delta;
+            if (leaving <= 0) scene.change(GAMES[sel]!.scene);
+            return;
+        }
+        const step = (input.pressed('right') || input.pressed('down') ? 1 : 0) - (input.pressed('left') || input.pressed('up') ? 1 : 0);
+        if (step) {
+            target += step;
+            sel = ((target % n) + n) % n;
+            menuChoice.index = sel;
+            blip.play();
+            show();
+        }
+        if (actions.justPressed('fire') || actions.justPressed('pause') || keys.justPressed('Enter')) {
+            go.play();
+            leaving = 0.25;
+        }
+    });
+    return createScene();
+};
