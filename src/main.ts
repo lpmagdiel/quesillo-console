@@ -13,6 +13,11 @@ import { Robanavidad } from './scenes/robanavidad';
 import { Volcanazo } from './scenes/volcanazo';
 import { Carreta } from './scenes/carreta';
 
+// An installable app (PWA): the service worker keeps the console playable offline.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    addEventListener('load', () => void navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+
 // The immune memory is saved in the browser: load it before the first scene.
 await memoryStore.load();
 

@@ -111,3 +111,25 @@ número de nivel, así que cada nivel suena distinto. También hay tema de títu
 - `src/scenes/menu.ts`: el menú de la consola
 - `src/scenes/mitosis.ts`, `src/scenes/tanquetas.ts`, `src/scenes/robanavidad.ts`, `src/scenes/volcanazo.ts`, `src/scenes/carreta.ts`: los otros juegos
 - `src/arcade/`: su pixel art, los controles de cuadrícula y sus récords
+
+## App instalable (PWA)
+
+La consola es una PWA: `public/manifest.webmanifest` más un service worker (`src/sw-template.js`,
+que `vite.config.ts` completa al hacer el build con la lista de archivos y lo guarda en `dist/sw.js`).
+Después de la primera visita funciona sin conexión. En el iPhone, Safari → Compartir →
+"Agregar a inicio"; en Android/Chrome aparece "Instalar app". Cada despliegue genera un caché nuevo
+y el viejo se borra solo.
+
+## Despliegue con Docker (Dokploy)
+
+`Dockerfile` compila con pnpm y sirve `dist` con nginx (`nginx.conf`: caché larga para `/assets`,
+sin caché para `sw.js`, `index.html` y el manifest, y respaldo a `index.html`).
+
+```bash
+docker build -t quesillo-console .
+docker run -p 8080:80 quesillo-console   # http://localhost:8080
+```
+
+En Dokploy: crear una aplicación, origen GitHub `lpmagdiel/quesillo-console` rama `main`,
+tipo de build **Dockerfile**, puerto del contenedor **80**, dominio `quesilloconsole.com` con
+HTTPS (Let's Encrypt) y Deploy. Activa "Auto Deploy" para desplegar en cada push.
