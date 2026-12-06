@@ -2,7 +2,38 @@
 import { createPixels, drawLine, fillCircle, fillEllipse, fillPolygon, fillRect, outlinePixels, setPixel } from 'nacatamalon/pixels';
 import type { TPixels } from 'nacatamalon/pixels';
 
-const INK = '#07050c';
+const INK = '#0b0710';
+/** Darkens (k < 1) or lightens (k > 1) a #rrggbb colour, for three-tone shading. */
+const tone = (hex: string, k: number) => {
+    const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    const v = c.map((x) => Math.max(0, Math.min(255, Math.round(k > 1 ? x + (255 - x) * (k - 1) : x * k))));
+    return '#' + v.map((x) => x.toString(16).padStart(2, '0')).join('');
+};
+// 4x4 ordered dither, the same one the Linfocito tissue uses
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const bayer = (x: number, y: number) => BAYER[(y & 3) * 4 + (x & 3)]! / 16;
+/** A round head lit from the upper left: shadow side, mid tone and a highlight. */
+const head = (p: TPixels, skin: string) => {
+    fillCircle(p, 20, 21, 11, tone(skin, 0.72));
+    fillCircle(p, 19, 20, 10, skin);
+    fillCircle(p, 16, 16, 3, tone(skin, 1.18));
+    setPixel(p, 15, 15, tone(skin, 1.4));
+};
+/** Shoulders with a shaded right side and a collar line. */
+const shirt = (p: TPixels, x: number, y: number, w: number, h: number, color: string) => {
+    fillRect(p, x, y, w, h, color);
+    fillRect(p, x + w - 6, y, 6, h, tone(color, 0.72));
+    fillRect(p, x + 2, y, 6, 2, tone(color, 1.2));
+    drawLine(p, 17, y, 20, y + 4, tone(color, 0.6));
+    drawLine(p, 23, y, 20, y + 4, tone(color, 0.6));
+};
+/** Eyes with a white glint, like the faces in Linfocito. */
+const eyes = (p: TPixels, h = 3) => {
+    fillRect(p, 15, 19, 3, h, INK);
+    fillRect(p, 23, 19, 3, h, INK);
+    setPixel(p, 15, 19, '#ffffff');
+    setPixel(p, 23, 19, '#ffffff');
+};
 const poly = (p: TPixels, pts: number[][], color: string) => fillPolygon(p, pts.map(([x, y]) => ({ x: x!, y: y! })), color);
 
 /** Chema seen from above, walking up the screen; `frame` swings the legs. */
@@ -116,7 +147,8 @@ export const drawDark = (w: number, h: number, inner: number): TPixels => {
         for (let x = 0; x < w; x++) {
             const d = Math.hypot(x - cx, y - cy);
             const t = Math.max(0, Math.min(1, (d - inner) / 150));
-            const a = Math.round(Math.sqrt(t) * 0.86 * 255);
+            // three dithered steps of darkness instead of a smooth gradient, for a pixel-art night
+            const a = Math.round((Math.min(3, Math.floor(Math.sqrt(t) * 3 + bayer(x, y))) / 3) * 0.84 * 255);
             const i = (y * w + x) * 4;
             p.data[i] = 4;
             p.data[i + 1] = 3;
@@ -149,13 +181,15 @@ const face = (skin: string) => {
 
 export const drawChemaFace = (talking: boolean): TPixels => {
     const p = face('#a86a42');
-    fillRect(p, 6, 34, 28, 14, '#e8e0d0');
-    fillCircle(p, 20, 21, 11, '#a86a42');
-    fillEllipse(p, 20, 11, 18, 3, '#d8b860');
-    fillEllipse(p, 20, 8, 9, 5, '#d8b860');
+    shirt(p, 6, 34, 28, 14, '#e8e0d0');
+    head(p, '#a86a42');
+    fillEllipse(p, 20, 11, 18, 3, '#b8963a');
+    fillEllipse(p, 20, 10, 17, 2, '#d8b860');
+    fillEllipse(p, 20, 8, 9, 5, '#b8963a');
+    fillEllipse(p, 19, 7, 8, 4, '#d8b860');
+    fillRect(p, 14, 5, 3, 2, '#f0d890');
     fillRect(p, 11, 10, 18, 2, '#8a6a2a');
-    fillRect(p, 15, 19, 3, 3, INK);
-    fillRect(p, 23, 19, 3, 3, INK);
+    eyes(p);
     if (talking) fillEllipse(p, 20, 27, 3, 2, '#5a1a1a');
     else drawLine(p, 17, 27, 23, 27, '#5a1a1a');
     return outlinePixels(p, INK);
@@ -163,11 +197,13 @@ export const drawChemaFace = (talking: boolean): TPixels => {
 
 export const drawAbuela = (talking: boolean): TPixels => {
     const p = face('#b8805a');
-    fillRect(p, 4, 32, 32, 16, '#6a4a8a');
-    fillCircle(p, 20, 21, 11, '#b8805a');
-    fillEllipse(p, 20, 12, 12, 6, '#e8e8f0');
-    fillRect(p, 8, 12, 4, 10, '#e8e8f0');
-    fillRect(p, 28, 12, 4, 10, '#e8e8f0');
+    shirt(p, 4, 32, 32, 16, '#6a4a8a');
+    head(p, '#b8805a');
+    fillEllipse(p, 20, 12, 12, 6, '#a8a8c0');
+    fillEllipse(p, 19, 11, 11, 5, '#e8e8f0');
+    fillRect(p, 8, 12, 4, 10, '#c8c8d8');
+    fillRect(p, 28, 12, 4, 10, '#a8a8c0');
+    drawLine(p, 14, 9, 19, 8, '#ffffff');
     drawLine(p, 14, 20, 18, 20, INK);
     drawLine(p, 22, 20, 26, 20, INK);
     drawLine(p, 15, 24, 17, 25, '#8a5a3a');
@@ -180,7 +216,10 @@ export const drawAbuela = (talking: boolean): TPixels => {
 export const drawMuerte = (talking: boolean): TPixels => {
     const p = createPixels(40, 48);
     poly(p, [[4, 48], [8, 14], [20, 2], [32, 14], [36, 48]], '#14101a');
-    fillEllipse(p, 20, 22, 8, 10, '#e8e0cc');
+    poly(p, [[8, 48], [10, 18], [20, 6], [14, 20], [12, 48]], '#2a2234');
+    fillEllipse(p, 20, 22, 8, 10, '#a8a090');
+    fillEllipse(p, 19, 21, 7, 9, '#e8e0cc');
+    setPixel(p, 16, 15, '#ffffff');
     fillCircle(p, 16, 20, 2, INK);
     fillCircle(p, 24, 20, 2, INK);
     setPixel(p, 16, 20, '#ff3030');
@@ -192,13 +231,14 @@ export const drawMuerte = (talking: boolean): TPixels => {
 
 export const drawSenora = (talking: boolean): TPixels => {
     const p = face('#c8905a');
-    fillRect(p, 6, 34, 28, 14, '#d86a8a');
-    fillCircle(p, 20, 21, 11, '#c8905a');
+    shirt(p, 6, 34, 28, 14, '#d86a8a');
+    head(p, '#c8905a');
     fillEllipse(p, 20, 11, 12, 5, '#1a1010');
     fillCircle(p, 30, 10, 4, '#1a1010');
+    drawLine(p, 13, 9, 18, 8, '#4a3a3a');
     fillCircle(p, 11, 15, 2, '#ff6a6a');
-    fillRect(p, 15, 19, 3, 3, INK);
-    fillRect(p, 23, 19, 3, 3, INK);
+    setPixel(p, 10, 14, '#ffc0c0');
+    eyes(p);
     if (talking) fillEllipse(p, 20, 27, 3, 2, '#7a1a2a');
     else drawLine(p, 17, 27, 23, 27, '#7a1a2a');
     return outlinePixels(p, INK);
@@ -206,37 +246,109 @@ export const drawSenora = (talking: boolean): TPixels => {
 
 export const drawTio = (talking: boolean): TPixels => {
     const p = face('#9a5a32');
-    fillRect(p, 6, 34, 28, 14, '#4a6a4a');
-    fillCircle(p, 20, 21, 11, '#9a5a32');
+    shirt(p, 6, 34, 28, 14, '#4a6a4a');
+    head(p, '#9a5a32');
     fillEllipse(p, 20, 10, 11, 4, '#3a2a20');
-    fillRect(p, 15, 19, 3, 2, INK);
-    fillRect(p, 23, 19, 3, 2, INK);
+    drawLine(p, 14, 8, 18, 7, '#5a4a3a');
+    eyes(p, 2);
     fillEllipse(p, 20, 26, 7, 2, '#2a2a2a');
     if (talking) fillEllipse(p, 20, 29, 2, 1, '#5a1a1a');
     return outlinePixels(p, INK);
 };
 
-/** A night street for the story panels: colonial fronts, a church, a moon. */
+/** A night street for the story panels: colonial fronts, a church, a moon, all outlined and
+ * shaded like the Linfocito sprites, with a dithered sky. */
 export const drawNightStreet = (church: boolean): TPixels => {
-    const p = createPixels(384, 96, '#0e0c22');
-    fillCircle(p, 320, 22, 12, '#f0ecd0');
-    fillCircle(p, 326, 18, 11, '#0e0c22');
-    for (let i = 0; i < 40; i++) setPixel(p, (i * 97) % 384, (i * 37) % 60, '#8a88b0');
+    const W = 384;
+    const H = 96;
+    const p = createPixels(W, H);
+    const sky = ['#0b0710', '#141030', '#1e1840', '#2a2250'];
+    for (let y = 0; y < H; y++)
+        for (let x = 0; x < W; x++) {
+            const t = (y / 60) * 3;
+            const k = Math.min(3, Math.floor(t + bayer(x, y)));
+            setPixel(p, x, y, sky[k]!);
+        }
+    for (let i = 0; i < 46; i++) setPixel(p, (i * 97) % W, (i * 37) % 44, i % 5 ? '#6a68a0' : '#e8e4f4');
+    for (const [x, y] of [[40, 10], [250, 6], [120, 20]]) {
+        setPixel(p, x!, y!, '#ffffff');
+        setPixel(p, x! - 1, y!, '#8a88c0');
+        setPixel(p, x! + 1, y!, '#8a88c0');
+        setPixel(p, x!, y! - 1, '#8a88c0');
+        setPixel(p, x!, y! + 1, '#8a88c0');
+    }
+    // the moon: a shaded crescent with an outline
+    const moon = createPixels(28, 28);
+    fillCircle(moon, 14, 14, 12, '#c8c0a0');
+    fillCircle(moon, 13, 13, 11, '#f0ecd0');
+    fillCircle(moon, 10, 10, 3, '#fffff0');
+    for (let y = 0; y < 28; y++)
+        for (let x = 0; x < 28; x++) if (Math.hypot(x - 20, y - 10) < 11) moon.data[(y * 28 + x) * 4 + 3] = 0;
+    drawPixelsOver(p, outlinePixels(moon, INK), 306, 6);
     const walls = ['#c8a07a', '#8ab0a0', '#d8c080', '#b88aa0', '#a0b0d0'];
-    for (let x = 0, i = 0; x < 384; i++) {
+    const houses = createPixels(W + 8, H);
+    for (let x = -2, i = 0; x < W; i++) {
         const w = 52 + ((i * 13) % 24);
-        fillRect(p, x, 52, w, 44, walls[i % walls.length]!);
-        poly(p, [[x - 3, 54], [x + w / 2, 44], [x + w + 3, 54]], '#7a3a2a');
-        fillRect(p, x + w / 2 - 5, 70, 10, 26, '#4a3020');
-        fillRect(p, x + 6, 62, 8, 10, '#2a2440');
+        const wall = walls[i % walls.length]!;
+        fillRect(houses, x, 54, w, 42, wall);
+        fillRect(houses, x, 54, 3, 42, tone(wall, 1.15));
+        fillRect(houses, x + w - 4, 54, 4, 42, tone(wall, 0.78));
+        fillRect(houses, x, 55, w, 3, tone(wall, 0.62)); // shadow under the eaves
+        // clay roof tiles in rows
+        poly(houses, [[x - 3, 56], [x + w / 2, 45], [x + w + 3, 56]], '#8a3a2a');
+        for (let y = 48; y < 56; y += 3) drawLine(houses, x - 3, y, x + w + 3, y, '#6a2a20');
+        drawLine(houses, x + 4, 52, x + w / 2, 46, '#b85a40');
+        // door with a frame and a window with bars
+        fillRect(houses, x + w / 2 - 6, 69, 12, 27, tone(wall, 0.7));
+        fillRect(houses, x + w / 2 - 5, 70, 10, 26, '#5a3a22');
+        fillRect(houses, x + w / 2 - 5, 70, 2, 26, '#7a5232');
+        drawLine(houses, x + w / 2, 70, x + w / 2, 95, '#3a2414');
+        setPixel(houses, x + w / 2 + 3, 83, '#e8c050');
+        const lit = i % 3 === 1;
+        fillRect(houses, x + 6, 62, 10, 12, tone(wall, 0.7));
+        fillRect(houses, x + 7, 63, 8, 10, lit ? '#ffd870' : '#2a2440');
+        if (lit) fillRect(houses, x + 7, 63, 8, 3, '#fff4c0');
+        for (let k = 0; k < 3; k++) drawLine(houses, x + 8 + k * 3, 63, x + 8 + k * 3, 72, INK);
+        drawLine(houses, x, 54, x, 95, INK);
         x += w;
     }
     if (church) {
-        fillRect(p, 150, 18, 84, 78, '#e8d8b0');
-        poly(p, [[146, 20], [192, 4], [238, 20]], '#e8d8b0');
-        fillRect(p, 182, 64, 20, 32, '#4a3020');
-        fillCircle(p, 192, 34, 6, '#a07a40');
+        const c = '#e8d8b0';
+        fillRect(houses, 150, 22, 84, 74, c);
+        fillRect(houses, 150, 22, 6, 74, tone(c, 1.12));
+        fillRect(houses, 224, 22, 10, 74, tone(c, 0.78));
+        poly(houses, [[146, 24], [192, 6], [238, 24]], c);
+        poly(houses, [[192, 6], [238, 24], [228, 24]], tone(c, 0.78));
+        fillRect(houses, 186, 0, 12, 10, c);
+        fillRect(houses, 190, 2, 4, 6, '#3a2a20');
+        fillRect(houses, 180, 62, 24, 34, tone(c, 0.7));
+        fillRect(houses, 182, 64, 20, 32, '#5a3a22');
+        drawLine(houses, 192, 64, 192, 95, '#3a2414');
+        fillCircle(houses, 192, 38, 7, '#8a6a30');
+        fillCircle(houses, 191, 37, 5, '#c8a050');
+        setPixel(houses, 189, 35, '#fff0b0');
+        for (const x of [162, 214]) {
+            fillRect(houses, x, 46, 8, 14, tone(c, 0.7));
+            fillRect(houses, x + 1, 47, 6, 12, '#ffd870');
+        }
     }
-    fillRect(p, 0, 92, 384, 4, '#2a2638');
+    drawPixelsOver(p, outlinePixels(houses, INK), 0, 0);
+    // the cobbled street
+    for (let x = 0; x < W; x++)
+        for (let y = 92; y < H; y++) setPixel(p, x, y, (x + (y % 2) * 3) % 6 === 0 ? '#1a1628' : bayer(x, y) < 0.5 ? '#2e2840' : '#3a3352');
     return p;
+};
+
+/** Copies the opaque pixels of `src` onto `dst` at (ox, oy). */
+const drawPixelsOver = (dst: TPixels, src: TPixels, ox: number, oy: number) => {
+    for (let y = 0; y < src.height; y++)
+        for (let x = 0; x < src.width; x++) {
+            const i = (y * src.width + x) * 4;
+            if (src.data[i + 3]! < 128) continue;
+            const dx = x + ox;
+            const dy = y + oy;
+            if (dx < 0 || dy < 0 || dx >= dst.width || dy >= dst.height) continue;
+            const j = (dy * dst.width + dx) * 4;
+            for (let k = 0; k < 4; k++) dst.data[j + k] = src.data[i + k]!;
+        }
 };

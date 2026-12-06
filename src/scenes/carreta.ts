@@ -5,7 +5,7 @@
 // Three towns (Sutiaba, Masaya, Granada) with story panels in between.
 import { createScene, createSprite, createText, destroy, getColor, useActions, useKeyboard, useScene, useSound, useSpawn, useUpdate } from 'nacatamalon';
 import type { TGameObject, TSprite, TText, TTexture } from 'nacatamalon';
-import { createPixelTexture, createPixels, fillCircle, fillPolygon, fillRect, setPixel } from 'nacatamalon/pixels';
+import { blitPixels, createPixelTexture, createPixels, fillCircle, fillPolygon, fillRect, outlinePixels, setPixel } from 'nacatamalon/pixels';
 import type { TPixels } from 'nacatamalon/pixels';
 import { MOBILE, joystick } from '../layout';
 import { MENU_PAD, SCREEN_H, SCREEN_W } from '../screen';
@@ -29,6 +29,12 @@ const ROOF = 1;
 const GRASS = 2;
 const TREE = 3;
 const CHURCH = 4;
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+/** Darkens (k < 1) or lightens (k > 1) a #rrggbb colour. */
+const shade = (hex: string, k: number) => {
+    const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    return '#' + c.map((x) => Math.max(0, Math.min(255, Math.round(k > 1 ? x + (255 - x) * (k - 1) : x * k))).toString(16).padStart(2, '0')).join('');
+};
 const solid = (t: number) => t === ROOF || t === TREE || t === CHURCH;
 const MAX_BOTTLES = 5;
 
@@ -117,46 +123,108 @@ const buildTown = (lv: TLevel, seed: number): TTown & { paint: TPixels } => {
         }),
     );
 
-    // paint it
-    const p = createPixels(w * TS, h * TS, '#2a2636');
+    // paint it, in the Linfocito way: few colours, ordered dither, dark outlines, a lit edge
+    const p = createPixels(w * TS, h * TS, '#241f3a');
+    const solidT = (x: number, y: number) => x < 0 || y < 0 || x >= w || y >= h || solid(tiles[y * w + x]!);
     for (let y = 0; y < h; y++)
         for (let x = 0; x < w; x++) {
             const t = tiles[y * w + x]!;
             const px = x * TS;
             const py = y * TS;
             if (t === STREET) {
-                for (let k = 0; k < 7; k++) setPixel(p, px + Math.floor(rng.next() * TS), py + Math.floor(rng.next() * TS), rng.next() < 0.5 ? '#34303f' : '#221f2c');
-                if ((x + y) % 2 === 0) fillRect(p, px + 3, py + 3, 4, 3, '#2f2b3c');
+                // cobbles: a staggered grid of stones with a light top and a dark joint
+                for (let yy = 0; yy < TS; yy++)
+                    for (let xx = 0; xx < TS; xx++) {
+                        const sx = (xx + (Math.floor(yy / 8) % 2) * 4) % 8;
+                        const sy = yy % 8;
+                        let c = '#28223f';
+                        if (sx === 0 || sy === 7) c = (x * 7 + y * 3 + xx + yy) % 3 ? '#231e38' : '#28223f';
+                        else if (sy === 1 && sx === 2 && (x + y + xx) % 3 === 0) c = '#3a3458';
+                        // the shadow the houses cast on the street, dithered
+                        const sh = (solidT(x - 1, y) ? Math.max(0, 1 - xx / 5) : 0) + (solidT(x, y - 1) ? Math.max(0, 1 - yy / 6) : 0);
+                        if (sh > 0 && BAYER[(yy & 3) * 4 + (xx & 3)]! / 16 < sh * 0.9) c = '#15111f';
+                        setPixel(p, px + xx, py + yy, c);
+                    }
             } else if (t === GRASS || t === TREE) {
-                fillRect(p, px, py, TS, TS, '#1a2e22');
-                for (let k = 0; k < 6; k++) setPixel(p, px + Math.floor(rng.next() * TS), py + Math.floor(rng.next() * TS), '#24402e');
-                if (t === TREE) {
-                    fillCircle(p, px + 8, py + 8, 8, '#14261c');
-                    fillCircle(p, px + 6, py + 6, 5, '#1e3a28');
+                for (let yy = 0; yy < TS; yy++)
+                    for (let xx = 0; xx < TS; xx++) setPixel(p, px + xx, py + yy, BAYER[(yy & 3) * 4 + (xx & 3)]! / 16 < 0.25 ? '#24402e' : '#1a3024');
+                for (let k = 0; k < 3; k++) {
+                    const gx = px + Math.floor(rng.next() * 14) + 1;
+                    const gy = py + Math.floor(rng.next() * 14) + 1;
+                    setPixel(p, gx, gy, '#3a6a44');
+                    setPixel(p, gx, gy + 1, '#2a5034');
                 }
-            } else if (t === CHURCH) fillRect(p, px, py, TS, TS, '#c8bc98');
+            } else if (t === CHURCH) fillRect(p, px, py, TS, TS, '#d8ccaa');
         }
+    // trees: round canopies with an outline, three tones and a glint
+    const tree = createPixels(18, 18);
+    fillCircle(tree, 9, 9, 8, '#14301e');
+    fillCircle(tree, 8, 8, 6, '#24502e');
+    fillCircle(tree, 6, 6, 3, '#3a7a44');
+    setPixel(tree, 5, 5, '#6ab070');
+    const treeO = outlinePixels(tree, '#0b0710');
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (tiles[y * w + x] === TREE) blitPixels(p, treeO, x * TS - 1, y * TS - 1);
     for (const hs of houses) {
         const x0 = hs.x0 * TS;
         const y0 = hs.y0 * TS;
         const ww = (hs.x1 - hs.x0 + 1) * TS;
         const hh = (hs.y1 - hs.y0 + 1) * TS;
         const roof = ROOFS[hs.color % ROOFS.length]!;
-        fillRect(p, x0, y0, ww, hh, roof);
-        for (let x = x0 + 1; x < x0 + ww; x += 3) fillRect(p, x, y0, 1, hh, 'rgba(0,0,0,0.22)');
-        fillRect(p, x0, y0 + Math.floor(hh / 2), ww, 1, 'rgba(0,0,0,0.4)');
-        // the front wall, on the street side
+        const ridge = Math.floor(hh / 2);
+        // clay tiles: rows of half-round tiles, lit on the upper slope, shadowed on the lower one
+        for (let yy = 0; yy < hh; yy++)
+            for (let xx = 0; xx < ww; xx++) {
+                const lower = yy >= ridge;
+                const col = xx % 4;
+                let c = lower ? shade(roof, 0.75) : roof;
+                if (col === 0) c = shade(roof, lower ? 0.5 : 0.62);
+                else if (col === 1) c = lower ? roof : shade(roof, 1.25);
+                if ((yy + (lower ? 0 : 2)) % 6 === 0) c = shade(roof, 0.55);
+                setPixel(p, x0 + xx, y0 + yy, c);
+            }
+        fillRect(p, x0, y0 + ridge - 1, ww, 2, shade(roof, 1.35));
+        // the front wall on the street side, lit at the top, a window with bars
         const wall = WALLS[hs.color % WALLS.length]!;
-        if (hs.face < 0) fillRect(p, x0, y0, ww, 4, wall);
-        else fillRect(p, x0, y0 + hh - 4, ww, 4, wall);
-        fillRect(p, x0, y0, 1, hh, '#1a1218');
-        fillRect(p, x0 + ww - 1, y0, 1, hh, '#1a1218');
+        const wy = hs.face < 0 ? y0 : y0 + hh - 5;
+        fillRect(p, x0, wy, ww, 5, wall);
+        fillRect(p, x0, wy + (hs.face < 0 ? 4 : 0), ww, 1, shade(wall, hs.face < 0 ? 0.7 : 1.2));
+        if (ww >= 48) {
+            fillRect(p, x0 + 4, wy + 1, 6, 3, '#2a2440');
+            setPixel(p, x0 + 6, wy + 2, '#0b0710');
+            setPixel(p, x0 + 8, wy + 2, '#0b0710');
+        }
+        // the outline that every Linfocito shape has
+        fillRect(p, x0, y0, ww, 1, '#0b0710');
+        fillRect(p, x0, y0 + hh - 1, ww, 1, '#0b0710');
+        fillRect(p, x0, y0, 1, hh, '#0b0710');
+        fillRect(p, x0 + ww - 1, y0, 1, hh, '#0b0710');
     }
-    // the church's cross
+    // the church: whitewashed, a shaded right side, an outline
+    const ct = [] as number[][];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (tiles[y * w + x] === CHURCH) ct.push([x, y]);
+    if (ct.length) {
+        const xs = ct.map((c) => c[0]!);
+        const ys = ct.map((c) => c[1]!);
+        const cx0 = Math.min(...xs) * TS;
+        const cy0 = Math.min(...ys) * TS;
+        const cw = (Math.max(...xs) + 1) * TS - cx0;
+        const chh = (Math.max(...ys) + 1) * TS - cy0;
+        fillRect(p, cx0, cy0, cw, chh, '#d8ccaa');
+        fillRect(p, cx0 + cw - 8, cy0, 8, chh, '#b0a484');
+        fillRect(p, cx0, cy0, 3, chh, '#f0e8d0');
+        for (let y = cy0 + 8; y < cy0 + chh; y += 8) fillRect(p, cx0 + 3, y, cw - 11, 1, '#c4b894');
+        fillRect(p, cx0, cy0, cw, 1, '#0b0710');
+        fillRect(p, cx0, cy0 + chh - 1, cw, 1, '#0b0710');
+        fillRect(p, cx0, cy0, 1, chh, '#0b0710');
+        fillRect(p, cx0 + cw - 1, cy0, 1, chh, '#0b0710');
+    }
     const ch = doors.find((d) => d.church);
     if (ch) {
-        fillRect(p, ch.x - 2, ch.y - 40, 4, 18, '#8a7a5a');
-        fillRect(p, ch.x - 7, ch.y - 34, 14, 4, '#8a7a5a');
+        fillRect(p, ch.x - 3, ch.y - 41, 6, 20, '#0b0710');
+        fillRect(p, ch.x - 8, ch.y - 35, 16, 6, '#0b0710');
+        fillRect(p, ch.x - 2, ch.y - 40, 4, 18, '#a08a5a');
+        fillRect(p, ch.x - 7, ch.y - 34, 14, 4, '#a08a5a');
+        fillRect(p, ch.x - 2, ch.y - 40, 1, 18, '#d8c088');
     }
     const start = { x: (segX[0]!.from + 1) * TS, y: (segY[0]!.from + 1) * TS };
     return { w, h, tiles, doors, lamps, start, paint: p };
