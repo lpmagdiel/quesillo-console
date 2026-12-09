@@ -1,10 +1,10 @@
-# Quesillo Console · 10 juegos
+# Quesillo Console · 11 juegos
 
 Emulación de una consola retro usando el motor de juegos [NacatamalOn](https://github.com/nacatamalcore/nacatamalon).
 
 Quesillo Console ([quesilloconsole.com](https://quesilloconsole.com)): una consola de bolsillo en pixel art
 hecha con el motor [NacatamalOn](https://nacatamalon.com/).
-Al encenderla aparece un menú para elegir entre diez juegos:
+Al encenderla aparece un menú para elegir entre once juegos:
 
 - **Linfocito T**: eres un linfocito T que recorre el cuerpo humano eliminando virus (todo lo de abajo).
 - **Mitosis**: puzle de bloques que caen, hechos de células. Cada fila completa es tejido que se divide.
@@ -91,6 +91,20 @@ Al encenderla aparece un menú para elegir entre diez juegos:
   dos giros), A o B apretado para volar más rápido (la fruta vale el doble). Funciona en vertical y
   en horizontal. `?juego=chocoyos&etapa=3` empieza en esa etapa, `&libre` el vuelo libre, `&auto`
   vuela solo y `&dios` no choca.
+
+- **Jocotes en Raya**: cuatro en raya en el mercado de Masaya, al caer la tarde, sobre un tablero de
+  caoba tallada: jocotes rojos contra nancites amarillos. Cada ficha cae al hueco libre más bajo de su
+  columna y gana el primero que junta cuatro en línea (de lado, de pie o en diagonal). Se juega
+  contra la compu o entre dos personas en la misma consola. Contra la compu hay cuatro rivales del
+  mercado, cada uno con su nivel y sus dichos en voseo: Tavito (fácil), Doña Chayo (normal), Don
+  Moncho (difícil) y La Profe (experta). La compu busca las jugadas por adelantado (negamax con poda
+  alfa-beta y tabla de transposición, en `src/arcade/raya-ai.ts`) unos milisegundos en cada cuadro,
+  así que el juego nunca se congela mientras piensa. Las partidas se van contando y quien empieza se
+  alterna. Cruceta, joystick o flechas para elegir la columna, A (o abajo) suelta la ficha; en el
+  teléfono también se puede tocar una columna para elegirla y tocarla otra vez para soltar; en el
+  escritorio, el ratón elige y el clic suelta. START pausa. Funciona en vertical y en horizontal.
+  `?juego=raya&rival=2&jugar` empieza contra ese rival (0 a 3), `&dos` una partida para dos y
+  `&auto=3` hace que la compu juegue también por vos (para probar).
 
 El LED de energía de la consola muestra la batería real del teléfono (rojo, naranja, amarillo,
 verde; parpadea suave mientras carga) con la Battery Status API. Safari (iPhone, Mac) y Firefox no
