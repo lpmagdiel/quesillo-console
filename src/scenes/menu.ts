@@ -7,6 +7,7 @@ import { TANK_LOOKS, drawCellBlock, drawDish, drawNacatamal, drawTank } from '..
 import { drawBikeSide } from '../arcade/race-art';
 import { drawVolcano } from '../arcade/volcano-art';
 import { drawCarreta } from '../arcade/cart-art';
+import { drawHero } from '../arcade/comando-art';
 import { useArcadeInput } from '../arcade/input';
 import { arcadeStore, menuChoice } from '../arcade/store';
 import { memoryStore } from '../store';
@@ -34,6 +35,7 @@ const GAMES = [
     { scene: 'Robanavidad', name: 'Robanavidad', blurb: 'Persigue a Santa en bici y roba sus regalos', color: '#ff6b6b' },
     { scene: 'Volcanazo', name: 'Volcanazo', blurb: 'Baja el Cerro Negro de León en tabla', color: '#ff8c1a' },
     { scene: 'Carreta', name: 'Carreta Nahualt', blurb: 'Huye de la carreta de la Muerte y escóndete', color: '#a0e0b0' },
+    { scene: 'Comando', name: 'Comando Pitahaya', blurb: 'Corre y dispara contra la colmena de los Zánganos', color: '#2de2e6' },
 ] as const;
 
 export const Menu = () => {
@@ -60,6 +62,7 @@ export const Menu = () => {
         { texture: createPixelTexture(drawBikeSide(0), { key: 'menu-bike' }), scale: 1 },
         { texture: createPixelTexture(drawVolcano(1), { key: 'menu-volcano' }), scale: 0.3 },
         { texture: createPixelTexture(drawCarreta(0), { key: 'menu-carreta' }), scale: 0.75 },
+        { texture: createPixelTexture(drawHero(1, 'run0', 0), { key: 'menu-comando' }), scale: 1.7 },
     ];
     // a carousel: one game at a time in the middle, its neighbours peeking in at the sides
     const CW = 132;
@@ -101,7 +104,9 @@ export const Menu = () => {
                       ? 'Récord: ' + (arcadeStore.state.robanavidad || '-') + ' regalos' + (arcadeStore.state.robanavidadStage > 3 ? '   ·   ¡Historia completa!' : '')
                       : sel === 4
                         ? 'Récord: ' + (arcadeStore.state.volcanazo || '-') + '   ·   Obsidianas: ' + arcadeStore.state.obsidianas
-                        : 'Pueblos superados: ' + arcadeStore.state.carretaStage + '/3' + (arcadeStore.state.carreta ? '   ·   ¡Leyenda vencida!' : '');
+                        : sel === 5
+                          ? 'Pueblos superados: ' + arcadeStore.state.carretaStage + '/3' + (arcadeStore.state.carreta ? '   ·   ¡Leyenda vencida!' : '')
+                          : 'Récord: ' + (arcadeStore.state.comando || '-') + '   ·   Misiones: ' + arcadeStore.state.comandoStage + '/3';
         dots.forEach((d, i) => (d.tint = getColor(i === sel ? GAMES[sel]!.color : '#4a4460')));
     };
     show();
