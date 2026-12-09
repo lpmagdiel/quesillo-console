@@ -1,6 +1,6 @@
 // The handheld console around the screen on a phone: a casing painted in code with a hole where
 // the game shows through, a d-pad, A and B, select and start, and a speaker grille.
-import { createScene, createSprite, createText, getColor, useActions, useGame, usePointer, useScene, useSpawn, useTouchAction, useUpdate } from 'nacatamalon';
+import { createScene, createSprite, createText, getColor, useActions, useGame, usePointer, useScene, useSpawn, useOverlay, useTouchAction, useUpdate } from 'nacatamalon';
 import type { TTexture } from 'nacatamalon';
 import { createPixelTexture, createPixels, drawLine, fillCircle, fillPolygon, fillRect, setPixel } from 'nacatamalon/pixels';
 import type { TPixels } from 'nacatamalon/pixels';
@@ -218,6 +218,8 @@ const TouchZone = ({ x, y, width, height, action }: { x: number; y: number; widt
 };
 
 export const Shell = () => {
+    // drawn over the screen effects: a game's bloom or CRT stays inside the screen, the casing never glows
+    useOverlay();
     const actions = useActions();
     const game = useGame();
     const scene = useScene();
