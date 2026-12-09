@@ -252,7 +252,7 @@ export const Shell = () => {
         if (!ledColors.has(c)) ledColors.set(c, getColor(c));
         return ledColors.get(c)!;
     };
-    if (!LANDSCAPE) createText({ text: 'consola de bolsillo  ·  9 juegos', anchor: { x: 0.5, y: 0 }, transform: { x: CANVAS_W / 2, y: BEZEL_BOX.y1 + 8 }, tint: '#b8880a', font: 'nacatamalon:thin' });
+    if (!LANDSCAPE) createText({ text: 'consola de bolsillo  ·  10 juegos', anchor: { x: 0.5, y: 0 }, transform: { x: CANVAS_W / 2, y: BEZEL_BOX.y1 + 8 }, tint: '#b8880a', font: 'nacatamalon:thin' });
 
     const dpadTex: TTexture = createPixelTexture(paintDpad(), { key: 'shell-dpad' });
     const roundTex: TTexture = createPixelTexture(paintRound(), { key: 'shell-round' });

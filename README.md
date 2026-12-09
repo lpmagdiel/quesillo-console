@@ -1,10 +1,10 @@
-# Quesillo Console · 9 juegos
+# Quesillo Console · 10 juegos
 
 Emulación de una consola retro usando el motor de juegos [NacatamalOn](https://github.com/nacatamalcore/nacatamalon).
 
 Quesillo Console ([quesilloconsole.com](https://quesilloconsole.com)): una consola de bolsillo en pixel art
 hecha con el motor [NacatamalOn](https://nacatamalon.com/).
-Al encenderla aparece un menú para elegir entre nueve juegos:
+Al encenderla aparece un menú para elegir entre diez juegos:
 
 - **Linfocito T**: eres un linfocito T que recorre el cuerpo humano eliminando virus (todo lo de abajo).
 - **Mitosis**: puzle de bloques que caen, hechos de células. Cada fila completa es tejido que se divide.
@@ -78,6 +78,19 @@ Al encenderla aparece un menú para elegir entre nueve juegos:
   `?juego=salceniza&ronda=3` empieza en esa ronda sin historia, `&calidad=0` a `&calidad=6` fija la
   calidad, `&perf` muestra los tiempos de cuadro, `&auto` juega solo (para medir), `&dios` no muere,
   `&vitrina` pone tres zombies a medio derretir delante y `&amanecer` salta al amanecer.
+- **Chocoyos en Fila**: del género de la serpiente, con historia. Anoche el volcán Masaya tosió y el
+  ventarrón regó a los chocoyitos por todo el valle. Chela, una chocoyo con su banda rosada, vuela
+  sobre los campos y cada chocoyito que toca se le pega atrás, en fila; Doña Lapa, la lapa vieja, le
+  habla en voseo. Con suficientes chocoyitos se abre el nido y hay que llevar a toda la fila a casa
+  sin chocar con nada ni con la propia fila. Cinco etapas: la Laguna de Masaya (un estanque), los
+  viveros de Catarina (macetas), el mercado de Masaya (el gavilán marca con una sombra dónde va a
+  caer: si agarra a Chela pierde una pluma, si agarra la fila los chocoyitos se riegan otra vez), el
+  humo del volcán (nubes de azufre que flotan) y el cráter Santiago (fumarolas que burbujean y luego
+  soplan). Frutas que aparecen un rato: jocote, mango, marañón y pitahaya. También hay un vuelo libre
+  sin fin que se acelera mientras la fila crece. Cruceta o joystick para girar (se pueden encadenar
+  dos giros), A o B apretado para volar más rápido (la fruta vale el doble). Funciona en vertical y
+  en horizontal. `?juego=chocoyos&etapa=3` empieza en esa etapa, `&libre` el vuelo libre, `&auto`
+  vuela solo y `&dios` no choca.
 
 El LED de energía de la consola muestra la batería real del teléfono (rojo, naranja, amarillo,
 verde; parpadea suave mientras carga) con la Battery Status API. Safari (iPhone, Mac) y Firefox no
@@ -159,7 +172,7 @@ número de nivel, así que cada nivel suena distinto. También hay tema de títu
 - `src/scenes/hud.ts`, `title.ts`, `gameover.ts`: pantallas
 - `src/store.ts`: memoria inmunológica (guardada) y la partida actual
 - `src/scenes/menu.ts`: el menú de la consola
-- `src/scenes/mitosis.ts`, `src/scenes/tanquetas.ts`, `src/scenes/robanavidad.ts`, `src/scenes/volcanazo.ts`, `src/scenes/carreta.ts`, `src/scenes/comando.ts`: los otros juegos
+- `src/scenes/mitosis.ts`, `src/scenes/tanquetas.ts`, `src/scenes/robanavidad.ts`, `src/scenes/volcanazo.ts`, `src/scenes/carreta.ts`, `src/scenes/comando.ts`, `src/scenes/alvuelo.ts`, `src/scenes/salceniza.ts`, `src/scenes/chocoyos.ts`: los otros juegos
 - `src/arcade/`: su pixel art, los controles de cuadrícula y sus récords
 
 ## Carga por partes (cartuchos)
