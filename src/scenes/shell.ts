@@ -8,6 +8,7 @@ import { CANVAS_W, LANDSCAPE, SX, SY, controles, joystick } from '../layout';
 import { SCREEN_H, SCREEN_W } from '../screen';
 import { battery, ledColor } from '../battery';
 import { cambiarOrientacion } from '../orientacion';
+import { activarHaptica, zonasTactiles } from '../haptica';
 
 const BODY = [0xf0, 0xc4, 0x19];
 const BODY_LIGHT = [0xfa, 0xde, 0x62];
@@ -215,6 +216,8 @@ const paintKnob = (): TPixels => {
 const TouchZone = ({ x, y, width, height, action }: { x: number; y: number; width: number; height: number; action: string }) => {
     createSprite({ width, height, tint: 'rgba(0,0,0,0)', transform: { x, y }, zIndex: 50 });
     useTouchAction(action);
+    // the same area, so the page can give a haptic tap when a finger lands on it
+    zonasTactiles.push({ x, y, w: width, h: height, action });
 };
 
 export const Shell = () => {
@@ -280,6 +283,8 @@ export const Shell = () => {
     label('joystick', STICK.x, STICK.y + Math.round(46 * S));
 
     // thumbs need room: the touch areas are bigger than what is drawn
+    zonasTactiles.length = 0;
+    activarHaptica();
     const zone = useSpawn(TouchZone);
     const f = K / 1.15;
     zone({ x: DPAD.x, y: DPAD.y - 36 * f, width: 50 * f, height: 56 * f, action: 'up' });
