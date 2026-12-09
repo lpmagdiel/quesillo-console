@@ -37,7 +37,8 @@ Al encenderla aparece un menú para elegir entre siete juegos:
   Cruceta o joystick para correr y apuntar en 8 direcciones (abajo te tiras al suelo), A dispara
   (mantenlo pulsado), B salta y abajo + B baja de una plataforma. En el teclado: flechas, Espacio o J
   para disparar, Z, X, Shift o L para saltar. Disparale a las cápsulas que pasan volando para soltar
-  armas: A (abanico), L (láser que atraviesa) y M (metralla). Paleta neón, partículas, destellos en el
+  armas: A (abanico), L (láser que atraviesa) y M (metralla). Cada golpe quita media vida (las dos barritas
+  junto a las vidas); caer al vacío quita la vida entera. Paleta neón, partículas, destellos en el
   cañón, explosiones, temblor de pantalla, brillo (bloom) y efectos de sonido sintetizados en código
   (`src/arcade/synth.ts`). `?juego=comando&mision=2` empieza en la misión 2 y `&jefe` en su jefe.
 

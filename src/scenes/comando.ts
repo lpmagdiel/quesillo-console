@@ -412,7 +412,9 @@ export const Comando = () => {
     // HUD
     const hudBg = createSprite({ width: W, height: 17, anchor: { x: 0, y: 0 }, transform: { y: TOP }, tint: 'rgba(13,7,24,0.72)', zIndex: 70 });
     const hudLine = createSprite({ width: W, height: 1, anchor: { x: 0, y: 0 }, transform: { y: TOP + 17 }, tint: 'rgba(45,226,230,0.5)', zIndex: 70 });
-    const lifeIcons = Array.from({ length: 6 }, (_, i) => createSprite({ texture: tex.life, transform: { x: 9 + i * 11, y: TOP + 8 }, zIndex: 71 }));
+    // health: two halves of the current life, then the spare lives
+    const pips = [0, 1].map((i) => createSprite({ width: 4, height: 9, anchor: { x: 0, y: 0 }, transform: { x: 5 + i * 6, y: TOP + 4 }, zIndex: 71 }));
+    const lifeIcons = Array.from({ length: 5 }, (_, i) => createSprite({ texture: tex.life, transform: { x: 25 + i * 11, y: TOP + 8 }, zIndex: 71 }));
     const weaponBadge = createSprite({ texture: tex.badge.rifle, transform: { x: 84, y: TOP + 8 }, zIndex: 71 });
     const weaponText = createText({ text: '', transform: { x: 96, y: TOP + 4 }, tint: '#ffffff', zIndex: 71, font: 'nacatamalon:thin' });
     const stageText = createText({ text: '', anchor: { x: 0.5, y: 0 }, transform: { x: 236, y: TOP + 5 }, tint: NEON.cyan, zIndex: 71, font: 'nacatamalon:thin' });
@@ -478,7 +480,7 @@ export const Comando = () => {
     let stageShots = 0;
     let stageHits = 0;
     let stageTime = 0;
-    const P = { x: 40, y: 0, vx: 0, vy: 0, onGround: false, face: 1, aim: 0 as TAim, prone: false, drop: 0, cd: 0, run: 0, inv: 0, dead: 0, coyote: 0, wasGround: false, spin: 0 };
+    const P = { x: 40, y: 0, vx: 0, vy: 0, onGround: false, face: 1, aim: 0 as TAim, prone: false, drop: 0, cd: 0, run: 0, inv: 0, dead: 0, coyote: 0, wasGround: false, spin: 0, hp: 2 };
     const B = { on: false, intro: 0, hp: 1, max: 1, x: 0, y: 0, vx: 0, vy: 0, t: 0, mode: 'idle', modeT: 0, flash: 0, dying: 0, open: 0, armA: 0, side: 1, onGround: true, hops: 0 };
     let story: TPanel[] = [];
     let panel = 0;
@@ -707,7 +709,7 @@ export const Comando = () => {
         stateTime = 0;
         camX = 0;
         chunkHas.fill(-1);
-        Object.assign(P, { x: 48, y: GY0 + FLOOR * CELL, vx: 0, vy: 0, onGround: true, face: 1, aim: 0, prone: false, drop: 0, cd: 0, inv: 1.5, dead: 0 });
+        Object.assign(P, { x: 48, y: GY0 + FLOOR * CELL, vx: 0, vy: 0, onGround: true, face: 1, aim: 0, prone: false, drop: 0, cd: 0, inv: 1.5, dead: 0, hp: 2 });
         Object.assign(B, { on: false, intro: 0, dying: 0, flash: 0, hp: 1, max: 1 });
         ambushT = 3;
         bannerT = 3;
@@ -754,8 +756,27 @@ export const Comando = () => {
         return { left, right, up, down, fire, jump, jumpHeld };
     };
 
+    /** A hit takes half a life: the first one leaves her hurt, the second one kills her. */
     const die = () => {
         if (P.dead > 0 || P.inv > 0 || god) return;
+        if (P.hp > 1) {
+            P.hp--;
+            P.inv = 1.6;
+            P.vy = Math.min(P.vy, -150);
+            P.onGround = false;
+            sfx('hit');
+            sfx('land');
+            sparks(P.x, P.y - 12, [NEON.magenta, '#ffffff'], 14, 120);
+            kick(4);
+            freeze = 0.06;
+            flashWhite = 0.25;
+            return;
+        }
+        kill();
+    };
+    const kill = () => {
+        if (P.dead > 0 || god) return;
+        P.hp = 0;
         P.dead = 1.8;
         P.vy = -240;
         P.vx = -P.face * 60;
@@ -780,7 +801,7 @@ export const Comando = () => {
         // drop in from the sky on the first solid ground near the left of the screen
         let x = camX + 50;
         for (let k = 0; k < 20 && groundBelow(x) === null; k++) x += CELL;
-        Object.assign(P, { x, y: TOP - 10, vx: 0, vy: 0, onGround: false, inv: 2.6, dead: 0, prone: false, drop: 0 });
+        Object.assign(P, { x, y: TOP - 10, vx: 0, vy: 0, onGround: false, inv: 2.6, dead: 0, prone: false, drop: 0, hp: 2 });
     };
 
     const fireWeapon = () => {
@@ -876,8 +897,7 @@ export const Comando = () => {
         if (P.y > PIT_Y + 6 && god) P.vy = -460;
         else if (P.y > PIT_Y + 6) {
             sparks(P.x, PIT_Y, [STAGE_LOOKS[stage]!.pit, '#ffffff'], 16, 100);
-            P.inv = 0;
-            die();
+            kill();
             P.vy = -360;
         }
         if (moving && P.onGround) P.run += dt * 11;
@@ -1623,6 +1643,11 @@ export const Comando = () => {
         const on = state === 'play' || state === 'clear' || (state === 'over' && stateTime < 1.2);
         for (const s of [hudBg, hudLine, weaponBadge, weaponText, stageText, scoreText]) s.visible = on;
         lifeIcons.forEach((s, i) => (s.visible = on && i < lives));
+        pips.forEach((s, i) => {
+            s.visible = on;
+            const full = i < P.hp;
+            tint(s, full ? (P.hp === 1 && Math.floor(t * 4) % 2 ? '#ffffff' : NEON.magenta) : '#3a2a4a');
+        });
         weaponBadge.texture = tex.badge[weapon];
         weaponText.text = WEAPONS[weapon].name;
         tint(weaponText as unknown as TSprite, WEAPONS[weapon].color);
