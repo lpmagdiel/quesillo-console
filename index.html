@@ -21,10 +21,37 @@
       #app { position: fixed; left: 0; right: 0; top: env(safe-area-inset-top, 0px); bottom: env(safe-area-inset-bottom, 0px); }
       /* on a phone, a little extra room under the status bar so the battery text is never covered */
       @media (pointer: coarse) { #app { top: calc(env(safe-area-inset-top, 0px) + 8px); } }
+
+      /* The loading screen, shown while the console downloads (src/pantalla-carga.ts fills it). */
+      #carga { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; background: #0b0710; transition: opacity .3s; font: bold 14px/1.2 ui-monospace, 'Courier New', monospace; color: #a8c8dc; }
+      .movil #carga { background: #f0c419; }
+      #carga.fuera { opacity: 0; pointer-events: none; }
+      #carga .pantalla { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 28px 22px 22px; background: #120a1c; border: 4px solid #2c283c; box-shadow: 0 0 0 2px #18141f; image-rendering: pixelated; }
+      #carga .titulo { font-size: 34px; letter-spacing: 4px; color: #ffd43b; text-shadow: 3px 3px 0 #3a1030; }
+      #carga .sub { font-size: 12px; letter-spacing: 2px; margin-top: -6px; }
+      #carga .barra { display: flex; gap: 2px; padding: 3px; margin-top: 10px; background: #1a1428; border: 2px solid #a8c8dc; }
+      #carga .barra i { width: 9px; height: 10px; background: #2c283c; }
+      #carga .barra i.on { background: #ffd43b; }
+      #carga .pct { font-size: 12px; color: #fff; min-height: 1.2em; }
+      #carga .pct.error { color: #ff6b6b; }
     </style>
+    <script>
+      // the same test as src/screen.ts, early, so the loading screen already has the console's colour
+      var q = new URLSearchParams(location.search);
+      if (q.has('movil') || (!q.has('escritorio') && matchMedia('(pointer: coarse)').matches)) document.documentElement.className = 'movil';
+    </script>
+    <!--carga-->
   </head>
   <body>
     <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
+    <div id="carga" role="progressbar" aria-label="Cargando Quesillo Console" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="pantalla">
+        <div class="titulo">QUESILLO</div>
+        <div class="sub">console</div>
+        <div class="barra"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="pct">Cargando…</div>
+      </div>
+    </div>
+    <script type="module" src="/src/boot.ts"></script>
   </body>
 </html>

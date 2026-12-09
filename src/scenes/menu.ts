@@ -14,6 +14,7 @@ import { memoryStore } from '../store';
 import { useScreenLook, useScreenOffset } from './look';
 import { useBackgroundMusic } from './bgm';
 import { MENU_THEME, composeSong } from '../music';
+import { abrirJuego, cargarCartucho, cartuchoDe } from '../cartuchos';
 
 /** Mitosis' icon: a few pieces stacked in a corner of the dish. */
 const drawMitosisIcon = () => {
@@ -150,7 +151,7 @@ export const Menu = () => {
         press.visible = leaving > 0 || Math.floor(time * 2) % 2 === 0;
         if (leaving > 0) {
             leaving -= delta;
-            if (leaving <= 0) scene.change(GAMES[sel]!.scene);
+            if (leaving <= 0) abrirJuego(scene, GAMES[sel]!.scene, { nombre: GAMES[sel]!.name, color: GAMES[sel]!.color });
             return;
         }
         const step = (input.pressed('right') || input.pressed('down') ? 1 : 0) - (input.pressed('left') || input.pressed('up') ? 1 : 0);
@@ -164,6 +165,9 @@ export const Menu = () => {
         if (actions.justPressed('fire') || actions.justPressed('pause') || keys.justPressed('Enter')) {
             go.play();
             leaving = 0.25;
+            // start downloading the game now: often it has arrived before the menu is gone
+            const id = cartuchoDe(GAMES[sel]!.scene);
+            if (id) cargarCartucho(id).catch(() => {});
         }
     });
     return createScene();

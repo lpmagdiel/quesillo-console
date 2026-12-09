@@ -2,22 +2,10 @@ import { createGame, registerGameSystem, useScene } from 'nacatamalon';
 import { ACTIONS, CANVAS_H, CANVAS_MAX_H, CANVAS_MIN_H, CANVAS_W, MOBILE } from './layout';
 import { Shell } from './scenes/shell';
 import { memoryStore, newRun, runStore } from './store';
-import { GameOver } from './scenes/gameover';
-import { Level } from './scenes/level';
-import { Title } from './scenes/title';
-import { Hud } from './scenes/hud';
 import { Menu } from './scenes/menu';
-import { Mitosis } from './scenes/mitosis';
-import { Tanquetas } from './scenes/tanquetas';
-import { Robanavidad } from './scenes/robanavidad';
-import { Volcanazo } from './scenes/volcanazo';
-import { Carreta } from './scenes/carreta';
-import { Comando } from './scenes/comando';
-
-// An installable app (PWA): the service worker keeps the console playable offline.
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-    addEventListener('load', () => void navigator.serviceWorker.register('./sw.js').catch(() => {}));
-}
+import { Cargando } from './scenes/cargando';
+import { avance, cargarCartucho, cartuchoDe, escenasDeCartuchos } from './cartuchos';
+import { errorDeCarga, mostrarAvance, ocultarCarga } from './pantalla-carga';
 
 // The immune memory is saved in the browser: load it before the first scene.
 await memoryStore.load();
@@ -34,6 +22,14 @@ if (nivel > 0) {
 // ?juego=mitosis, ?juego=tanquetas or ?juego=linfocito skips the console's menu.
 const juego = new URLSearchParams(location.search).get('juego');
 const first = juego === 'mitosis' ? 'Mitosis' : juego === 'tanquetas' ? 'Tanquetas' : juego === 'robanavidad' ? 'Robanavidad' : juego === 'volcanazo' ? 'Volcanazo' : juego === 'carreta' ? 'Carreta' : juego === 'comando' ? 'Comando' : juego === 'linfocito' ? 'Title' : 'Menu';
+const start = nivel > 0 ? 'Level' : first;
+
+// Starting straight in a game: download it first, under the page's loading bar.
+const id = cartuchoDe(start);
+if (id) {
+    const timer = setInterval(() => mostrarAvance(avance[id] ?? 0, 'Cargando juego…'), 50);
+    await cargarCartucho(id).finally(() => clearInterval(timer));
+}
 
 // Anything left around the canvas on a phone is the console's colour too.
 if (MOBILE) {
@@ -46,11 +42,22 @@ registerGameSystem('consola', () => {
     if (MOBILE) useScene().launch('Shell');
 });
 
-createGame('#app', {
+const game = createGame('#app', {
     width: CANVAS_W,
     height: CANVAS_H,
     background: '#0b0710',
     scaling: MOBILE ? 'contain' : 'integer',
     ...(MOBILE ? { keep: 'width' as const, minHeight: CANVAS_MIN_H, maxHeight: CANVAS_MAX_H } : {}),
     actions: ACTIONS,
-})({ Menu, Title, Level, GameOver, Hud, Shell, Mitosis, Tanquetas, Robanavidad, Volcanazo, Carreta, Comando }, nivel > 0 ? 'Level' : first);
+})({ Menu, Shell, Cargando, ...escenasDeCartuchos() }, start);
+
+game.on('ready', () => {
+    ocultarCarga();
+    // An installable app (PWA): the service worker keeps the console playable offline. It is
+    // registered once the console is up, so caching every game never slows the first load.
+    if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('./sw.js').catch(() => {});
+});
+game.on('error', (error) => {
+    console.error(error);
+    errorDeCarga();
+});
