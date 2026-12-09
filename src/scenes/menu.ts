@@ -9,6 +9,7 @@ import { drawVolcano } from '../arcade/volcano-art';
 import { drawCarreta } from '../arcade/cart-art';
 import { drawHero } from '../arcade/comando-art';
 import { drawFood } from '../arcade/vuelo-art';
+import { drawCenizaIcon } from '../arcade/ceniza-icon';
 import { useArcadeInput } from '../arcade/input';
 import { arcadeStore, menuChoice } from '../arcade/store';
 import { memoryStore } from '../store';
@@ -38,6 +39,7 @@ const GAMES = [
     { scene: 'Carreta', name: 'Carreta Nahualt', blurb: 'Huye de la carreta de la Muerte y escóndete', color: '#a0e0b0' },
     { scene: 'Comando', name: 'Comando Pitahaya', blurb: 'Corre y dispara contra la colmena de los Zánganos', color: '#2de2e6' },
     { scene: 'AlVuelo', name: 'Nacatamales al Vuelo', blurb: 'Inclina el teléfono y baja la comida voladora', color: '#b197fc' },
+    { scene: 'SalCeniza', name: 'Sal y Ceniza', blurb: 'Derrite zombies con sal hasta el amanecer (3D)', color: '#c6ff4a' },
 ] as const;
 
 export const Menu = () => {
@@ -66,6 +68,7 @@ export const Menu = () => {
         { texture: createPixelTexture(drawCarreta(0), { key: 'menu-carreta' }), scale: 0.75 },
         { texture: createPixelTexture(drawHero(1, 'run0', 0), { key: 'menu-comando' }), scale: 1.7 },
         { texture: createPixelTexture(drawFood('nacatamal', 0), { key: 'menu-alvuelo' }), scale: 1.6 },
+        { texture: createPixelTexture(drawCenizaIcon(), { key: 'menu-salceniza' }), scale: 2.2 },
     ];
     // a carousel: one game at a time in the middle, its neighbours peeking in at the sides
     const CW = 132;
@@ -111,7 +114,9 @@ export const Menu = () => {
                           ? 'Pueblos superados: ' + arcadeStore.state.carretaStage + '/3' + (arcadeStore.state.carreta ? '   ·   ¡Leyenda vencida!' : '')
                           : sel === 6
                             ? 'Récord: ' + (arcadeStore.state.comando || '-') + '   ·   Misiones: ' + arcadeStore.state.comandoStage + '/3'
-                            : 'Récord: ' + (arcadeStore.state.alvuelo || '-') + '   ·   Mejor ronda: ' + (arcadeStore.state.alvueloRonda || '-');
+                            : sel === 7
+                              ? 'Récord: ' + (arcadeStore.state.alvuelo || '-') + '   ·   Mejor ronda: ' + (arcadeStore.state.alvueloRonda || '-')
+                              : 'Zombies derretidos: ' + (arcadeStore.state.salceniza || '-');
         dots.forEach((d, i) => (d.tint = getColor(i === sel ? GAMES[sel]!.color : '#4a4460')));
     };
     show();

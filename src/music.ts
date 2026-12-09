@@ -167,3 +167,5 @@ export const CARRETA_THEME: TTheme = { root: 38, minor: true, tempo: 96, chords:
 // Nacatamales al Vuelo: a bright feria tune.
 export const ALVUELO_THEME: TTheme = { root: 48, minor: false, tempo: 144, chords: [[0, 'M'], [5, 'M'], [7, 'M'], [9, 'm']], drums: 'groove', duty: 0.25 };
 export const COMANDO_THEME: TTheme = { root: 45, minor: true, tempo: 164, chords: [[0, 'm'], [10, 'M'], [8, 'M'], [7, 'M']], drums: 'drive', duty: 0.25 };
+/** Sal y Ceniza: slow, minor, a march like a funeral band's, for the night in the cemetery. */
+export const SALCENIZA_THEME: TTheme = { root: 38, minor: true, tempo: 88, chords: [[0, 'm'], [1, 'M'], [8, 'M'], [7, 'M']], drums: 'sparse', duty: 0.5 };

@@ -1,10 +1,10 @@
-# Quesillo Console · 8 juegos
+# Quesillo Console · 9 juegos
 
 Emulación de una consola retro usando el motor de juegos [NacatamalOn](https://github.com/nacatamalcore/nacatamalon).
 
 Quesillo Console ([quesilloconsole.com](https://quesilloconsole.com)): una consola de bolsillo en pixel art
 hecha con el motor [NacatamalOn](https://nacatamalon.com/).
-Al encenderla aparece un menú para elegir entre ocho juegos:
+Al encenderla aparece un menú para elegir entre nueve juegos:
 
 - **Linfocito T**: eres un linfocito T que recorre el cuerpo humano eliminando virus (todo lo de abajo).
 - **Mitosis**: puzle de bloques que caen, hechos de células. Cada fila completa es tejido que se divide.
@@ -54,12 +54,36 @@ Al encenderla aparece un menú para elegir entre ocho juegos:
   escritorio se apunta con el ratón (clic dispara) o con las flechas y Espacio.
   `?juego=alvuelo&ronda=9` empieza en esa ronda y `&auto` apunta solo (para probar).
 
+- **Sal y Ceniza** (3D, primera persona): Masaya, noche de Difuntos. El volcán Santiago, la Boca del
+  Infierno, suelta un humo verde y los muertos del cementerio viejo se levantan hechos de ceniza y cera.
+  Doña Chepa te da su escopeta de dos cañones cargada con sal de Poneloya: con la sal se derriten. Hay
+  que aguantar cinco rondas, de medianoche a las 5:00 a.m., y al amanecer el sol termina con los que
+  quedan. Los zombies salen de sus tumbas, caminan (algunos corren, los gordos aguantan más sal) y
+  rodean las tumbas para llegar a vos; al morir se derriten desde la cabeza con un borde verde que
+  quema, gotean y dejan un charco de cera que brilla y se evapora. Un tiro a la cabeza vale el triple.
+  En el teléfono: joystick para caminar, arrastrá el dedo en la pantalla (o la cruceta) para mirar,
+  A dispara, B recarga, con una ayuda suave para apuntar. En el escritorio: WASD, ratón (clic para
+  capturarlo), clic o Espacio dispara, R recarga, Shift corre. START pausa (calidad, ver rendimiento,
+  sensibilidad).
+  Es la prueba de fuerza de la consola: el 3D se dibuja en una vista cuya resolución cambia sola, del
+  doble de los píxeles de la pantalla (supermuestreo) a la mitad (píxeles gordos), y con ella las
+  sombras de la luna, el brillo (bloom), la luz por píxel con mapas de normales, el pasto (hasta 4.400
+  briznas que se mecen con el viento), los faroles y velas que titilan (17 luces), las partículas y la
+  distancia de la niebla. `src/arcade/calidad.ts` mide cada cuadro, baja un nivel en cuanto se pierden
+  cuadros y sube con cuidado cuando sobra tiempo (un nivel que falló queda vetado un rato), y los
+  shaders se preparan todos al empezar para que nada se compile en medio del juego. El cielo es un
+  panorama 2D detrás del 3D (luna, estrellas, el volcán con su cruz y su humo verde) que se mueve con la
+  cámara, a la misma escala con la que gira el mundo.
+  `?juego=salceniza&ronda=3` empieza en esa ronda sin historia, `&calidad=0` a `&calidad=6` fija la
+  calidad, `&perf` muestra los tiempos de cuadro, `&auto` juega solo (para medir), `&dios` no muere,
+  `&vitrina` pone tres zombies a medio derretir delante y `&amanecer` salta al amanecer.
+
 El LED de energía de la consola muestra la batería real del teléfono (rojo, naranja, amarillo,
 verde; parpadea suave mientras carga) con la Battery Status API. Safari (iPhone, Mac) y Firefox no
 la tienen: ahí el LED se queda verde.
 
 En cada juego, START pausa y B en la pausa o en su portada vuelve al menú. `?juego=mitosis`,
-`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo` o `?juego=linfocito` en la dirección saltan el menú.
+`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza` o `?juego=linfocito` en la dirección saltan el menú.
 
 ## Cómo jugar
 
