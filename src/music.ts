@@ -164,4 +164,6 @@ export const VOLCANAZO_THEME: TTheme = { root: 40, minor: true, tempo: 146, chor
 /** Carreta Nahualt: slow, minor and creepy, with a limping march. */
 export const CARRETA_THEME: TTheme = { root: 38, minor: true, tempo: 96, chords: [[0, 'm'], [8, 'M'], [1, 'M'], [7, 'M']], drums: 'march', duty: 0.5 };
 /** Comando Pitahaya: a fast minor drive for a run-and-gun. */
+// Nacatamales al Vuelo: a bright feria tune.
+export const ALVUELO_THEME: TTheme = { root: 48, minor: false, tempo: 144, chords: [[0, 'M'], [5, 'M'], [7, 'M'], [9, 'm']], drums: 'groove', duty: 0.25 };
 export const COMANDO_THEME: TTheme = { root: 45, minor: true, tempo: 164, chords: [[0, 'm'], [10, 'M'], [8, 'M'], [7, 'M']], drums: 'drive', duty: 0.25 };
