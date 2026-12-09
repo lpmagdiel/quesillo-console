@@ -1,10 +1,10 @@
-# Quesillo Console · 6 juegos
+# Quesillo Console · 7 juegos
 
 Emulación de una consola retro usando el motor de juegos [NacatamalOn](https://github.com/nacatamalcore/nacatamalon).
 
 Quesillo Console ([quesilloconsole.com](https://quesilloconsole.com)): una consola de bolsillo en pixel art
 hecha con el motor [NacatamalOn](https://nacatamalon.com/).
-Al encenderla aparece un menú para elegir entre cinco juegos:
+Al encenderla aparece un menú para elegir entre siete juegos:
 
 - **Linfocito T**: eres un linfocito T que recorre el cuerpo humano eliminando virus (todo lo de abajo).
 - **Mitosis**: puzle de bloques que caen, hechos de células. Cada fila completa es tejido que se divide.
@@ -29,12 +29,25 @@ Al encenderla aparece un menú para elegir entre cinco juegos:
   vida. Gana encontrando la casa con la puerta abierta (en Granada, la iglesia). Si tardas, un perro
   ladra y aparece una flecha hacia la puerta.
 
+- **Comando Pitahaya**: acción de correr y disparar con scroll lateral. Un meteorito cayó en el
+  volcán Mombacho y de él salieron los Zánganos, una colmena de bichos de metal. Itzel, con su rifle
+  y su pañuelo color pitahaya, entra sola en tres misiones (la selva del Mombacho, la fábrica de café
+  y la Colmena), con escenas de radio con Doña Tere entre ellas. Cada misión termina con un jefe: el
+  Escarabajo Rinoceronte, la Grúa Mantis y la Reina Zángana (solo es débil con el ojo abierto).
+  Cruceta o joystick para correr y apuntar en 8 direcciones (abajo te tiras al suelo), A dispara
+  (mantenlo pulsado), B salta y abajo + B baja de una plataforma. En el teclado: flechas, Espacio o J
+  para disparar, Z, X, Shift o L para saltar. Disparale a las cápsulas que pasan volando para soltar
+  armas: A (abanico), L (láser que atraviesa) y M (metralla). Cada golpe quita media vida (las dos barritas
+  junto a las vidas); caer al vacío quita la vida entera. Paleta neón, partículas, destellos en el
+  cañón, explosiones, temblor de pantalla, brillo (bloom) y efectos de sonido sintetizados en código
+  (`src/arcade/synth.ts`). `?juego=comando&mision=2` empieza en la misión 2 y `&jefe` en su jefe.
+
 El LED de energía de la consola muestra la batería real del teléfono (rojo, naranja, amarillo,
 verde; parpadea suave mientras carga) con la Battery Status API. Safari (iPhone, Mac) y Firefox no
 la tienen: ahí el LED se queda verde.
 
 En cada juego, START pausa y B en la pausa o en su portada vuelve al menú. `?juego=mitosis`,
-`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta` o `?juego=linfocito` en la dirección saltan el menú.
+`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando` o `?juego=linfocito` en la dirección saltan el menú.
 
 ## Cómo jugar
 
@@ -109,7 +122,7 @@ número de nivel, así que cada nivel suena distinto. También hay tema de títu
 - `src/scenes/hud.ts`, `title.ts`, `gameover.ts`: pantallas
 - `src/store.ts`: memoria inmunológica (guardada) y la partida actual
 - `src/scenes/menu.ts`: el menú de la consola
-- `src/scenes/mitosis.ts`, `src/scenes/tanquetas.ts`, `src/scenes/robanavidad.ts`, `src/scenes/volcanazo.ts`, `src/scenes/carreta.ts`: los otros juegos
+- `src/scenes/mitosis.ts`, `src/scenes/tanquetas.ts`, `src/scenes/robanavidad.ts`, `src/scenes/volcanazo.ts`, `src/scenes/carreta.ts`, `src/scenes/comando.ts`: los otros juegos
 - `src/arcade/`: su pixel art, los controles de cuadrícula y sus récords
 
 ## App instalable (PWA)

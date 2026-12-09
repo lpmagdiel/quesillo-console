@@ -12,6 +12,7 @@ import { Tanquetas } from './scenes/tanquetas';
 import { Robanavidad } from './scenes/robanavidad';
 import { Volcanazo } from './scenes/volcanazo';
 import { Carreta } from './scenes/carreta';
+import { Comando } from './scenes/comando';
 
 // An installable app (PWA): the service worker keeps the console playable offline.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
@@ -32,7 +33,7 @@ if (nivel > 0) {
 
 // ?juego=mitosis, ?juego=tanquetas or ?juego=linfocito skips the console's menu.
 const juego = new URLSearchParams(location.search).get('juego');
-const first = juego === 'mitosis' ? 'Mitosis' : juego === 'tanquetas' ? 'Tanquetas' : juego === 'robanavidad' ? 'Robanavidad' : juego === 'volcanazo' ? 'Volcanazo' : juego === 'carreta' ? 'Carreta' : juego === 'linfocito' ? 'Title' : 'Menu';
+const first = juego === 'mitosis' ? 'Mitosis' : juego === 'tanquetas' ? 'Tanquetas' : juego === 'robanavidad' ? 'Robanavidad' : juego === 'volcanazo' ? 'Volcanazo' : juego === 'carreta' ? 'Carreta' : juego === 'comando' ? 'Comando' : juego === 'linfocito' ? 'Title' : 'Menu';
 
 // Anything left around the canvas on a phone is the console's colour too.
 if (MOBILE) {
@@ -52,4 +53,4 @@ createGame('#app', {
     scaling: MOBILE ? 'contain' : 'integer',
     ...(MOBILE ? { keep: 'width' as const, minHeight: CANVAS_MIN_H, maxHeight: CANVAS_MAX_H } : {}),
     actions: ACTIONS,
-})({ Menu, Title, Level, GameOver, Hud, Shell, Mitosis, Tanquetas, Robanavidad, Volcanazo, Carreta }, nivel > 0 ? 'Level' : first);
+})({ Menu, Title, Level, GameOver, Hud, Shell, Mitosis, Tanquetas, Robanavidad, Volcanazo, Carreta, Comando }, nivel > 0 ? 'Level' : first);
