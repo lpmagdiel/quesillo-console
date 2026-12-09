@@ -44,7 +44,7 @@ type TLayout = ReturnType<typeof layoutFor>;
 
 const paintCasing = (CANVAS_H: number, L: TLayout): TPixels => {
     const p = createPixels(CANVAS_W, CANVAS_H);
-    const { DPAD, A, B, SPEAKER, STICK, k: K } = L;
+    const { DPAD, A, B, SPEAKER, STICK, k: K, s: S } = L;
     const d = p.data;
     const put = (x: number, y: number, c: number[]) => {
         const i = (y * CANVAS_W + x) * 4;
@@ -58,11 +58,8 @@ const paintCasing = (CANVAS_H: number, L: TLayout): TPixels => {
         for (let x = 0; x < CANVAS_W; x++) {
             // the body fills the whole phone; a seam runs across under the screen
             let c = BODY;
-            if (L.seam < 0) {
-                // on its side: the wings are rounded grips, a shade lighter at the very edge
-                if (x < 2 || x > CANVAS_W - 3) c = BODY_LIGHT;
-            } else if (y === L.seam) c = BODY_DARK;
-            else if (y === L.seam + 1) c = BODY_LIGHT;
+            if (y === L.seam) c = BODY_DARK;
+            else if (L.seam >= 0 && y === L.seam + 1) c = BODY_LIGHT;
             // the dark glass around the screen
             const b = roundRect(x + 0.5, y + 0.5, BEZEL_BOX.x0, BEZEL_BOX.y0, BEZEL_BOX.x1, BEZEL_BOX.y1, bezel);
             if (b <= 0) c = b > -2 ? BEZEL_LIGHT : BEZEL;
@@ -81,12 +78,12 @@ const paintCasing = (CANVAS_H: number, L: TLayout): TPixels => {
     fillCircle(p, DPAD.x + 2, DPAD.y + 3, Math.round(50 * K), '#d8aa12');
     fillCircle(p, A.x + 2, A.y + 3, Math.round(31 * K), '#d8aa12');
     // the stick's socket
-    fillCircle(p, STICK.x + 2, STICK.y + 3, 46, '#d8aa12');
-    fillCircle(p, STICK.x, STICK.y, 40, '#241e32');
-    fillCircle(p, STICK.x, STICK.y, 38, '#332b45');
+    fillCircle(p, STICK.x + 2, STICK.y + 3, Math.round(46 * S), '#d8aa12');
+    fillCircle(p, STICK.x, STICK.y, Math.round(40 * S), '#241e32');
+    fillCircle(p, STICK.x, STICK.y, Math.round(38 * S), '#332b45');
     for (let i = 0; i < 4; i++) {
         const a = (i * Math.PI) / 2;
-        fillCircle(p, Math.round(STICK.x + Math.cos(a) * 31), Math.round(STICK.y + Math.sin(a) * 31), 1, '#5e5478');
+        fillCircle(p, Math.round(STICK.x + Math.cos(a) * 31 * S), Math.round(STICK.y + Math.sin(a) * 31 * S), 1, '#5e5478');
     }
     fillCircle(p, B.x + 2, B.y + 3, Math.round(31 * K), '#d8aa12');
     // speaker grille: rows of holes, cut on a slant
@@ -109,14 +106,16 @@ const wideLayout = () => {
     const rx = CANVAS_W - lx;
     return {
         seam: -1,
-        k: Math.min(1, (wing - 8) / 92),
-        DPAD: { x: lx, y: 86 },
-        STICK: { x: lx, y: 208 },
-        A: { x: rx + 16, y: 142 },
-        B: { x: rx - 22, y: 198 },
-        SELECT: { x: rx - 24, y: 30 },
-        START: { x: rx + 24, y: 30 },
-        GIRO: { x: rx + 24, y: 72 },
+        // smaller controls on its side: the wings are narrow and the thumbs reach less
+        k: Math.min(0.8, (wing - 8) / 92),
+        s: 0.8,
+        DPAD: { x: lx, y: 92 },
+        STICK: { x: lx, y: 206 },
+        A: { x: rx + 14, y: 146 },
+        B: { x: rx - 18, y: 196 },
+        SELECT: { x: rx - 22, y: 30 },
+        START: { x: rx + 20, y: 30 },
+        GIRO: { x: rx + 14, y: 72 },
         SPEAKER: { x: rx - 30, y: 240 },
     };
 };
@@ -136,6 +135,7 @@ const layoutFor = (h: number) => {
     return {
         seam: BEZEL_BOX.y1 + 24,
         k: K,
+        s: 1,
         DPAD: { x: 100, y: cy },
         STICK: { x: 96, y: stickY },
         A: { x: 342, y: cy - 22 },
@@ -227,9 +227,9 @@ export const Shell = () => {
         if (height !== H) scene.restart('Shell');
     });
     const L = layoutFor(H);
-    const { DPAD, A, B, SELECT, START, GIRO, STICK, k: K } = L;
+    const { DPAD, A, B, SELECT, START, GIRO, STICK, k: K, s: S } = L;
     controles.length = 0;
-    controles.push({ x: DPAD.x, y: DPAD.y, r: 62 * K }, { x: STICK.x, y: STICK.y, r: 56 }, { x: A.x, y: A.y, r: 38 }, { x: B.x, y: B.y, r: 38 }, { x: SELECT.x, y: SELECT.y, r: 28 }, { x: START.x, y: START.y, r: 28 }, { x: GIRO.x, y: GIRO.y, r: 28 });
+    controles.push({ x: DPAD.x, y: DPAD.y, r: 62 * K }, { x: STICK.x, y: STICK.y, r: 56 * S }, { x: A.x, y: A.y, r: 38 * K / 1.15 }, { x: B.x, y: B.y, r: 38 * K / 1.15 }, { x: SELECT.x, y: SELECT.y, r: 28 }, { x: START.x, y: START.y, r: 28 }, { x: GIRO.x, y: GIRO.y, r: 28 });
     const pointer = usePointer();
     createSprite({ texture: createPixelTexture(paintCasing(H, L), { key: 'shell-casing-' + H }), anchor: { x: 0, y: 0 } });
 
@@ -257,7 +257,7 @@ export const Shell = () => {
     const pillTex: TTexture = createPixelTexture(paintPill(), { key: 'shell-pill' });
 
     const dpad = createSprite({ texture: dpadTex, transform: { x: DPAD.x, y: DPAD.y, scaleX: K, scaleY: K } });
-    const knob = createSprite({ texture: createPixelTexture(paintKnob(), { key: 'shell-knob' }), transform: { x: STICK.x, y: STICK.y }, zIndex: 2 });
+    const knob = createSprite({ texture: createPixelTexture(paintKnob(), { key: 'shell-knob' }), transform: { x: STICK.x, y: STICK.y, scaleX: S, scaleY: S }, zIndex: 2 });
     let stickFinger: number | null = null;
     joystick.active = false;
     const a = createSprite({ texture: roundTex, transform: { x: A.x, y: A.y, scaleX: K, scaleY: K } });
@@ -275,15 +275,16 @@ export const Shell = () => {
     label('música', SELECT.x + 4, SELECT.y + 16);
     label('pausa', START.x + 4, START.y + 16);
     label(LANDSCAPE ? 'vertical' : 'horizontal', GIRO.x + 4, GIRO.y + 16);
-    label('joystick', STICK.x, STICK.y + 46);
+    label('joystick', STICK.x, STICK.y + Math.round(46 * S));
 
     // thumbs need room: the touch areas are bigger than what is drawn
     const zone = useSpawn(TouchZone);
-    zone({ x: DPAD.x, y: DPAD.y - 36, width: 50, height: 56, action: 'up' });
-    zone({ x: DPAD.x, y: DPAD.y + 36, width: 50, height: 56, action: 'down' });
-    zone({ x: DPAD.x - 36, y: DPAD.y, width: 56, height: 50, action: 'left' });
-    zone({ x: DPAD.x + 36, y: DPAD.y, width: 56, height: 50, action: 'right' });
-    const big = LANDSCAPE ? 66 : 76;
+    const f = K / 1.15;
+    zone({ x: DPAD.x, y: DPAD.y - 36 * f, width: 50 * f, height: 56 * f, action: 'up' });
+    zone({ x: DPAD.x, y: DPAD.y + 36 * f, width: 50 * f, height: 56 * f, action: 'down' });
+    zone({ x: DPAD.x - 36 * f, y: DPAD.y, width: 56 * f, height: 50 * f, action: 'left' });
+    zone({ x: DPAD.x + 36 * f, y: DPAD.y, width: 56 * f, height: 50 * f, action: 'right' });
+    const big = LANDSCAPE ? 58 : 76;
     zone({ x: A.x, y: A.y, width: big, height: big, action: 'fire' });
     zone({ x: B.x, y: B.y, width: big, height: big, action: 'dash' });
     zone({ x: SELECT.x, y: SELECT.y, width: 64, height: 44, action: 'music' });
@@ -324,10 +325,10 @@ export const Shell = () => {
         let finger = stickFinger === null ? undefined : fingers.find((f) => f.pointerId === stickFinger);
         if (!finger) {
             stickFinger = null;
-            finger = fingers.find((f) => Math.hypot(f.screenX - STICK.x, f.screenY - STICK.y) < 52);
+            finger = fingers.find((f) => Math.hypot(f.screenX - STICK.x, f.screenY - STICK.y) < 52 * S);
             if (finger) stickFinger = finger.pointerId;
         }
-        const reach = 30;
+        const reach = 30 * S;
         if (finger) {
             const rx = finger.screenX - STICK.x;
             const ry = finger.screenY - STICK.y;
