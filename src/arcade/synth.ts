@@ -18,7 +18,7 @@ type TVoice = {
     vol?: number;
 };
 
-const sound = (...voices: TVoice[]) => {
+export const sound = (...voices: TVoice[]) => {
     const len = Math.max(...voices.map((v) => v.len));
     const samples = new Float32Array(Math.ceil(len * RATE));
     let seed = 12345;
@@ -62,8 +62,8 @@ const sound = (...voices: TVoice[]) => {
     return { samples, sampleRate: RATE };
 };
 
-const decay = (k: number) => (t: number) => Math.pow(1 - t, k);
-const sweep = (a: number, b: number, k = 1) => (t: number) => a + (b - a) * Math.pow(t, k);
+export const decay = (k: number) => (t: number) => Math.pow(1 - t, k);
+export const sweep = (a: number, b: number, k = 1) => (t: number) => a + (b - a) * Math.pow(t, k);
 
 export const SFX = {
     rifle: () =>

@@ -1,10 +1,10 @@
-# Quesillo Console · 7 juegos
+# Quesillo Console · 8 juegos
 
 Emulación de una consola retro usando el motor de juegos [NacatamalOn](https://github.com/nacatamalcore/nacatamalon).
 
 Quesillo Console ([quesilloconsole.com](https://quesilloconsole.com)): una consola de bolsillo en pixel art
 hecha con el motor [NacatamalOn](https://nacatamalon.com/).
-Al encenderla aparece un menú para elegir entre siete juegos:
+Al encenderla aparece un menú para elegir entre ocho juegos:
 
 - **Linfocito T**: eres un linfocito T que recorre el cuerpo humano eliminando virus (todo lo de abajo).
 - **Mitosis**: puzle de bloques que caen, hechos de células. Cada fila completa es tejido que se divide.
@@ -42,12 +42,24 @@ Al encenderla aparece un menú para elegir entre siete juegos:
   cañón, explosiones, temblor de pantalla, brillo (bloom) y efectos de sonido sintetizados en código
   (`src/arcade/synth.ts`). `?juego=comando&mision=2` empieza en la misión 2 y `&jefe` en su jefe.
 
+- **Nacatamales al Vuelo**: galería de tiro de feria que se apunta inclinando el teléfono. Doña Lencha le
+  echó demasiado achiote a la olla y sus nacatamales salieron volando con alas de hoja de plátano, junto
+  con quesillos, vigorones, rosquillas (rápidas) y a veces un nacatamal dorado. Con la escopeta de corcho
+  del chinamo tienes 3 corchos por tanda y 10 comidas por ronda; hay que bajar la meta (de 5 a 9) para
+  pasar. Las rondas van de la mañana a la noche de la Gritería, con cohetes. En el teléfono, el menú del
+  juego deja elegir entre inclinar el teléfono o apuntar con la cruceta, el joystick o tocando la
+  pantalla; A dispara. En el iPhone el permiso de "Movimiento y orientación" se pide al tocar A, y el
+  sensor solo funciona con una dirección https (no con `--host` por http en la red local). En la pausa
+  (START): recalibrar el centro, cambiar el control, sensibilidad e invertir arriba y abajo. En el
+  escritorio se apunta con el ratón (clic dispara) o con las flechas y Espacio.
+  `?juego=alvuelo&ronda=9` empieza en esa ronda y `&auto` apunta solo (para probar).
+
 El LED de energía de la consola muestra la batería real del teléfono (rojo, naranja, amarillo,
 verde; parpadea suave mientras carga) con la Battery Status API. Safari (iPhone, Mac) y Firefox no
 la tienen: ahí el LED se queda verde.
 
 En cada juego, START pausa y B en la pausa o en su portada vuelve al menú. `?juego=mitosis`,
-`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando` o `?juego=linfocito` en la dirección saltan el menú.
+`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo` o `?juego=linfocito` en la dirección saltan el menú.
 
 ## Cómo jugar
 
