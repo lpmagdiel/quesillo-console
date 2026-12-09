@@ -16,7 +16,7 @@ import {
     useActions, useAmbientLight, useCamera3d, useCleanup, useConeGeometry, useCubeGeometry, useCylinderGeometry, useDirectionalLight, useFog, useGame, useKeyboard,
     usePlaneGeometry, usePointLight, usePointer, useScene, useScreenSpace, useSelf, useSound, useSpawn, useSpotLight, useUpdate, useWorldOffScreen, getColor,
 } from 'nacatamalon';
-import type { TCamera3d, TMeshInstancePlacement, TMeshInstances, TPointLight, TSprite, TText } from 'nacatamalon';
+import type { TCamera3d, TGeometry, TMeshInstancePlacement, TMeshInstances, TPointLight, TSprite, TText } from 'nacatamalon';
 import { bloom, useFilter } from 'nacatamalon/effects';
 import {
     compileShader, composerAdd, composerCarry, composerCellularNoise, composerEmissive, composerInstanceData, composerInstanceOrigin, composerLength, composerLight, composerMix, composerMul,
@@ -27,7 +27,7 @@ import { createPixelTexture, normalsFromHeight } from 'nacatamalon/pixels';
 import { MOBILE, SX, SY, joystick } from '../layout';
 import { SCREEN_H, SCREEN_W } from '../screen';
 import {
-    SKY_H, SKY_HORIZON, SKY_W, MOON_AT, ZOMBIE_UV, boxGeometry, paintBark, paintChapel, paintCrosshair, paintGround, paintHeart, paintHurt, paintLeaves, paintPath,
+    SKY_H, SKY_HORIZON, SKY_W, MOON_AT, ZOMBIE_UV, loftGeometry, paintBark, paintChapel, paintCrosshair, paintGround, paintHeart, paintHurt, paintLeaves, paintPath,
     paintShell, paintSky, paintSpot, paintSteel, paintStone, paintWall, paintWood, paintZombie,
 } from '../arcade/ceniza-art';
 import { createAdaptive, createMonitor } from '../arcade/calidad';
@@ -148,6 +148,12 @@ const turn = (yaw: number, pitch: number, x: number, y: number, z: number, out: 
     out.y = y1;
     out.z = -x * sy + z1 * cy;
     return out;
+};
+/** The same with a roll about z first (the engine's order: z, then x, then y). */
+const turn3 = (yaw: number, pitch: number, roll: number, x: number, y: number, z: number, out: { x: number; y: number; z: number }) => {
+    const cr = Math.cos(roll);
+    const sr = Math.sin(roll);
+    return turn(yaw, pitch, x * cr - y * sr, x * sr + y * cr, z, out);
 };
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -560,17 +566,39 @@ export const SalCeniza = () => {
 
     // ---------- the zombies: four groups of parts (heads, bodies, arms, legs), shared by all
     const U = ZOMBIE_UV;
-    const headGeoZ = boxGeometry(0.3, 0.32, 0.3, { front: U.face, back: U.hair, left: U.headSide, right: U.headSide, top: U.headTop, bottom: U.dark }, 64, { y: 0 });
-    const torsoGeo = boxGeometry(0.5, 0.64, 0.28, { front: U.shirtFront, back: U.shirtBack, left: U.shirtSide, right: U.shirtSide, top: U.dark, bottom: U.dark }, 64, { y: 0 });
-    const armGeo = boxGeometry(0.13, 0.66, 0.13, { front: U.sleeve, back: U.sleeve, left: U.sleeve, right: U.sleeve, top: U.dark, bottom: U.skin }, 64, { y: 1 });
-    const legGeo = boxGeometry(0.17, 0.82, 0.18, { front: U.pants, back: U.pants, left: U.pants, right: U.pants, top: U.dark, bottom: U.sole }, 64, { y: 1 });
+    // sculpted parts, lofted through rings (rounded, tapering, with a jaw, shoulders, hands and
+    // feet), in six groups: elbows and knees bend
+    const L = (rings: [number, number, number, number?, number?][]) => rings.map(([y, rx, rz, cx, cz]) => ({ y, rx, rz, cx, cz }));
+    const R = (r: readonly [number, number, number, number], a: number, b: number): readonly [number, number, number, number] => [r[0], r[1] + (r[3] - r[1]) * a, r[2], r[1] + (r[3] - r[1]) * b];
+    const headGeoZ = loftGeometry(
+        L([[0, 0.055, 0.055, 0, -0.01], [0.03, 0.085, 0.09, 0, 0.01], [0.07, 0.115, 0.12, 0, 0.02], [0.12, 0.135, 0.14, 0, 0.01], [0.19, 0.15, 0.15], [0.25, 0.148, 0.148], [0.3, 0.13, 0.13], [0.335, 0.09, 0.09], [0.35, 0.03, 0.03]]),
+        U.face, U.hair, U.headTop, 64, 6, 2.4,
+    );
+    const torsoGeo = loftGeometry(
+        L([[0, 0.17, 0.11], [0.08, 0.19, 0.12], [0.18, 0.18, 0.13, 0, 0.01], [0.3, 0.2, 0.14, 0, 0.015], [0.42, 0.23, 0.145, 0, 0.01], [0.52, 0.26, 0.13], [0.58, 0.22, 0.11], [0.62, 0.1, 0.075], [0.66, 0.06, 0.055]]),
+        U.shirtFront, U.shirtBack, U.dark, 64, 6, 2.8,
+    );
+    const upperArmGeo = loftGeometry(L([[-0.32, 0.045, 0.045], [-0.2, 0.055, 0.055], [-0.06, 0.065, 0.06], [0, 0.06, 0.055], [0.03, 0.04, 0.04]]), R(U.sleeve, 0, 0.5), R(U.sleeve, 0, 0.5), U.dark, 64, 4, 2.2);
+    const forearmGeo = loftGeometry(
+        L([[-0.4, 0.012, 0.01, 0, 0.01], [-0.37, 0.04, 0.018, 0, 0.012], [-0.31, 0.05, 0.022], [-0.27, 0.035, 0.03], [-0.15, 0.045, 0.045], [0, 0.05, 0.05], [0.02, 0.035, 0.035]]),
+        U.skin, U.skin, U.skin, 64, 4, 2.2,
+    );
+    const thighGeo = loftGeometry(L([[-0.43, 0.06, 0.06], [-0.3, 0.07, 0.075], [-0.12, 0.085, 0.09], [0, 0.09, 0.085], [0.03, 0.06, 0.06]]), R(U.pants, 0, 0.5), R(U.pants, 0, 0.5), U.dark, 64, 4, 2.4);
+    const shinGeo = loftGeometry(
+        L([[-0.4, 0.05, 0.05, 0, 0.04], [-0.37, 0.055, 0.11, 0, 0.05], [-0.33, 0.048, 0.08, 0, 0.03], [-0.29, 0.045, 0.05], [-0.16, 0.055, 0.06, 0, -0.005], [0, 0.06, 0.06], [0.02, 0.045, 0.045]]),
+        R(U.pants, 0.5, 1), R(U.pants, 0.5, 1), U.sole, 64, 4, 2.4,
+    );
     const MAXZ = 34;
+    const part = (geometry: TGeometry, per: number) => createMeshInstances({ geometry, material: zombieMat, capacity: MAXZ * per, boundsMargin: 0.1 });
     const zParts = {
-        head: createMeshInstances({ geometry: headGeoZ, material: zombieMat, capacity: MAXZ, boundsMargin: 0.1 }),
-        torso: createMeshInstances({ geometry: torsoGeo, material: zombieMat, capacity: MAXZ, boundsMargin: 0.1 }),
-        arm: createMeshInstances({ geometry: armGeo, material: zombieMat, capacity: MAXZ * 2, boundsMargin: 0.1 }),
-        leg: createMeshInstances({ geometry: legGeo, material: zombieMat, capacity: MAXZ * 2, boundsMargin: 0.1 }),
+        head: part(headGeoZ, 1),
+        torso: part(torsoGeo, 1),
+        arm: part(upperArmGeo, 2),
+        fore: part(forearmGeo, 2),
+        leg: part(thighGeo, 2),
+        shin: part(shinGeo, 2),
     };
+    const zGroups = Object.values(zParts);
     const puddles = createMeshInstances({ geometry: usePlaneGeometry({ width: 2, depth: 2, key: 'sc-puddle' }), material: QUERY.has('pdebug') ? createMaterial({ shader: 'mesh3d', tint: '#ff00ff' }) : puddleMat, capacity: 40, castShadow: false });
 
     // ---------- particles: glowing ones (sparks, salt, smoke, flames) and solid ones (earth, ash)
@@ -1108,22 +1136,39 @@ export const SalCeniza = () => {
             z.headX = hx;
             z.headY = hy + 0.16 * s;
             z.headZ = hz;
-            // the arms, held out in front, falling as it melts
-            const reach = z.state === 'rise' ? -2.6 + clamp(z.t / 1.6, 0, 1) * 1.2 : z.state === 'attack' ? -1.5 + Math.sin(z.t * 9) * 0.45 : -1.4;
+            // the arms, held out in front, elbows bent, falling as it melts
+            const reach = z.state === 'rise' ? -2.6 + clamp(z.t / 1.6, 0, 1) * 1.2 : z.state === 'attack' ? -1.35 + Math.sin(z.t * 9) * 0.45 : -1.25;
+            const bend = z.state === 'attack' ? -0.5 - Math.sin(z.t * 9) * 0.35 : -0.35;
+            const i0 = n * 2;
             for (const side of [-1, 1]) {
-                turn(yaw, lean, side * 0.32 * s * (1 + m * 0.45), 0.56 * s * (1 - m * 0.55), 0, v3);
+                const k = i0 + (side < 0 ? 0 : 1);
+                turn(yaw, lean, side * 0.25 * s * (1 + m * 0.45), 0.55 * s * (1 - m * 0.55), 0, v3);
+                const sx = z.x + v3.x;
+                const sy = hip + bob + v3.y;
+                const sz = z.z + v3.z;
                 const armPitch = reach * (1 - m) + side * Math.sin(z.phase + side) * 0.12 * walk + m * -0.2;
-                setPart(zParts.arm, n * 2 + (side < 0 ? 0 : 1), z.x + v3.x, hip + bob + v3.y, z.z + v3.z, yaw, armPitch, side * (0.1 + m * 0.9), s, s * (1 - m * 0.4), s, z.tint, m, fl, z.seed + side, ground);
-                turn(yaw, 0, side * 0.13 * s, 0, 0, v3);
-                setPart(zParts.leg, n * 2 + (side < 0 ? 0 : 1), z.x + v3.x, hip, z.z + v3.z, yaw, swing * side, side * m * 0.4, s * (1 + m * 0.4), s * legK, s * (1 + m * 0.4), z.tint, m, fl, z.seed - side, ground);
+                const armRoll = side * (0.12 + m * 0.9);
+                const sk = s * (1 - m * 0.4);
+                setPart(zParts.arm, k, sx, sy, sz, yaw, armPitch, armRoll, s, sk, s, z.tint, m, fl, z.seed + side, ground);
+                turn3(yaw, armPitch, armRoll, 0, -0.31 * sk, 0, v3);
+                setPart(zParts.fore, k, sx + v3.x, sy + v3.y, sz + v3.z, yaw, armPitch + bend * (1 - m) + side * 0.08, armRoll, s, sk, s, z.tint, m, fl, z.seed + side * 2, ground);
+                // the legs: a thigh and a shin, the knee bending as the foot comes forward
+                turn(yaw, 0, side * 0.11 * s, 0, 0, v3);
+                const hx2 = z.x + v3.x;
+                const hz2 = z.z + v3.z;
+                const thigh = swing * side - (z.state === 'rise' ? 0.4 : 0);
+                const legRoll = side * m * 0.4;
+                setPart(zParts.leg, k, hx2, hip, hz2, yaw, thigh, legRoll, s * (1 + m * 0.4), s * legK, s * (1 + m * 0.4), z.tint, m, fl, z.seed - side, ground);
+                turn3(yaw, thigh, legRoll, 0, -0.42 * s * legK, 0, v3);
+                const knee = Math.max(0, Math.sin(z.phase * side + 0.8)) * 0.75 * walk + m * 0.9 + 0.05;
+                setPart(zParts.shin, k, hx2 + v3.x, hip + v3.y, hz2 + v3.z, yaw, thigh + knee, legRoll, s * (1 + m * 0.4), s * legK, s * (1 + m * 0.4), z.tint, m, fl, z.seed - side * 2, ground);
             }
             n++;
         }
         if (NOZ) n = 0;
         zParts.torso.count = n;
         zParts.head.count = n;
-        zParts.arm.count = n * 2;
-        zParts.leg.count = n * 2;
+        for (const g of [zParts.arm, zParts.fore, zParts.leg, zParts.shin]) g.count = n * 2;
     };
 
     // ---------- particles' frame
@@ -1239,14 +1284,14 @@ export const SalCeniza = () => {
         place.rotationY = me.yaw; place.rotationX = 0; place.rotation = 0;
         place.scaleX = place.scaleY = place.scaleZ = 0.03; place.tint = '#ffffff';
         dataBox[0] = 0.5; dataBox[1] = 0.5; dataBox[2] = 0; dataBox[3] = 1; place.data = dataBox;
-        for (const g of [zParts.head, zParts.torso, zParts.arm, zParts.leg, puddles, glowP, solidP]) g.set(0, place);
+        for (const g of [...zGroups, puddles, glowP, solidP]) g.set(0, place);
         gun.flash.visible = true;
         const rich = warmFrames <= WARM / 2;
         moon.castShadow = rich;
         for (const m of perPixelMats) m.perPixel = rich;
         if (bloomFilter) bloomFilter.enabled = rich;
         if (warmFrames === WARM) {
-            for (const g of [zParts.head, zParts.torso, zParts.arm, zParts.leg, puddles, glowP, solidP]) g.count = 0;
+            for (const g of [...zGroups, puddles, glowP, solidP]) g.count = 0;
             applyQuality(adaptive.level);
         }
     };

@@ -561,3 +561,67 @@ export const boxGeometry = (
 
 /** The same box with one picture on every face. */
 export const allFaces = (r: TUvRect) => ({ front: r, back: r, left: r, right: r, top: r, bottom: r });
+
+/** One cross-section of a lofted shape: its height, half-widths and where its middle sits. */
+export type TRing = { y: number; rx: number; rz: number; cx?: number; cz?: number };
+
+/**
+ * A rounded body part lofted through rings (a squarish ellipse each), like a sculpted limb: its
+ * front half wears `front` of the atlas and its back half `back`, top to bottom along the rings.
+ * More polygons than a box: `around` sides each half, with soft corners.
+ */
+export const loftGeometry = (rings: TRing[], front: TUvRect, back: TUvRect, cap: TUvRect, atlas: number, around = 5, squareness = 2.6): TGeometry => {
+    const positions: number[] = [];
+    const uvs: number[] = [];
+    const indices: number[] = [];
+    const y0 = rings[0]!.y;
+    const y1 = rings[rings.length - 1]!.y;
+    const at = (r: TRing, a: number) => {
+        // a = 0 is the front (+z); a squarish ellipse: |cos|^(2/n)
+        const c = Math.cos(a);
+        const s = Math.sin(a);
+        const k = 2 / squareness;
+        return [(r.cx ?? 0) + r.rx * Math.sign(s) * Math.pow(Math.abs(s), k), (r.cz ?? 0) + r.rz * Math.sign(c) * Math.pow(Math.abs(c), k)] as const;
+    };
+    for (const [half, rect] of [[0, front], [1, back]] as const) {
+        const base = positions.length / 3;
+        for (let i = 0; i < rings.length; i++) {
+            const r = rings[i]!;
+            const v = rect[1] + ((y1 - r.y) / (y1 - y0 || 1)) * (rect[3] - rect[1]);
+            for (let j = 0; j <= around; j++) {
+                // the front half goes from the right side (+x) round to the left; the back from left to right
+                const a = half === 0 ? Math.PI / 2 - (j / around) * Math.PI : -Math.PI / 2 - (j / around) * Math.PI;
+                const [x, z] = at(r, a);
+                positions.push(x, r.y, z);
+                const u = rect[0] + (1 - j / around) * (rect[2] - rect[0]);
+                uvs.push((u + (j === 0 ? -0.02 : j === around ? 0.02 : 0)) / atlas, Math.min(rect[3] - 0.02, Math.max(rect[1] + 0.02, v)) / atlas);
+            }
+        }
+        const row = around + 1;
+        for (let i = 0; i < rings.length - 1; i++)
+            for (let j = 0; j < around; j++) {
+                const a = base + i * row + j;
+                const b = a + row;
+                indices.push(a, b + 1, a + 1, a, b, b + 1);
+            }
+    }
+    // caps, top and bottom
+    for (const [r, up] of [[rings[0]!, false], [rings[rings.length - 1]!, true]] as const) {
+        const centre = positions.length / 3;
+        positions.push(r.cx ?? 0, r.y, r.cz ?? 0);
+        uvs.push((cap[0] + cap[2]) / 2 / atlas, (cap[1] + cap[3]) / 2 / atlas);
+        const n = around * 2;
+        for (let j = 0; j < n; j++) {
+            const [x, z] = at(r, (j / n) * Math.PI * 2);
+            positions.push(x, r.y, z);
+            uvs.push((cap[0] + 0.5) / atlas, (cap[1] + 0.5) / atlas);
+        }
+        for (let j = 0; j < n; j++) {
+            const a = centre + 1 + j;
+            const b = centre + 1 + ((j + 1) % n);
+            if (up) indices.push(centre, a, b);
+            else indices.push(centre, b, a);
+        }
+    }
+    return createGeometry({ positions, uvs, indices });
+};
