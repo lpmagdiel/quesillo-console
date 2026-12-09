@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
-import { defineConfig, type Plugin } from 'vite';
+import { join, relative, resolve } from 'node:path';
+import { defineConfig, type Plugin, type Rollup } from 'vite';
 
 /** Every file under a folder, as paths relative to it. */
 const walk = (dir: string, root = dir): string[] =>
@@ -35,10 +35,50 @@ const serviceWorker = (): Plugin => {
     };
 };
 
+/**
+ * Writes into index.html (window.__CARGA__) which files each piece downloaded later needs, and
+ * their size in bytes, so src/descarga.ts can show a real progress bar. The pieces are the files
+ * under src/ that are import()ed ('main', 'cartuchos/mitosis', ...) and the engine's renderers
+ * ('render:webgpu', 'render:webgl2'). What the page loads first (src/boot.ts) is left out.
+ */
+const loadManifest = (): Plugin => ({
+    name: 'quesillo-carga',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_, bundle) {
+        const chunks = Object.values(bundle).filter((c): c is Rollup.OutputChunk => c.type === 'chunk');
+        const byName = new Map(chunks.map((c) => [c.fileName, c]));
+        /** A chunk and every chunk it imports, by file name. */
+        const closure = (c: Rollup.OutputChunk, into = new Set<string>()) => {
+            if (into.has(c.fileName)) return into;
+            into.add(c.fileName);
+            for (const f of c.imports) {
+                const dep = byName.get(f);
+                if (dep) closure(dep, into);
+            }
+            return into;
+        };
+        const first = new Set<string>();
+        for (const c of chunks) if (c.isEntry) closure(c, first);
+        const src = resolve('src');
+        const manifest: Record<string, { f: string; b: number }[]> = {};
+        for (const c of chunks) {
+            if (!c.isDynamicEntry || !c.facadeModuleId) continue;
+            const renderer = /\/(webgpu|webgl2)-[^/]*\.js$/.exec(c.facadeModuleId);
+            const rel = relative(src, c.facadeModuleId).split('\\').join('/');
+            const key = renderer ? 'render:' + renderer[1] : rel.startsWith('..') ? null : rel.replace(/\.[tj]s$/, '');
+            if (!key) continue;
+            manifest[key] = [...closure(c)].filter((f) => !first.has(f)).map((f) => ({ f, b: Buffer.byteLength((byName.get(f) as Rollup.OutputChunk).code) }));
+        }
+        const html = bundle['index.html'];
+        if (html?.type === 'asset') html.source = String(html.source).replace('<!--carga-->', `<script>window.__CARGA__=${JSON.stringify(manifest)}</script>`);
+    },
+});
+
 export default defineConfig({
     base: './',
     build: { target: 'es2022' },
     esbuild: { target: 'es2022' },
     optimizeDeps: { esbuildOptions: { target: 'es2022' } },
-    plugins: [serviceWorker()],
+    plugins: [loadManifest(), serviceWorker()],
 });

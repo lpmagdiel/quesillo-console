@@ -112,6 +112,18 @@ número de nivel, así que cada nivel suena distinto. También hay tema de títu
 - `src/scenes/mitosis.ts`, `src/scenes/tanquetas.ts`, `src/scenes/robanavidad.ts`, `src/scenes/volcanazo.ts`, `src/scenes/carreta.ts`: los otros juegos
 - `src/arcade/`: su pixel art, los controles de cuadrícula y sus récords
 
+## Carga por partes (cartuchos)
+
+La web abre solo con el motor, el menú y la carcasa; cada juego es un "cartucho" que se descarga al
+elegirlo, con una barra de progreso real (cuenta los bytes que llegan).
+
+- `src/boot.ts`: lo primero que carga la página; muestra la barra de `index.html` mientras baja el resto
+- `src/cartuchos.ts`: la lista de juegos y cómo se cargan. Para agregar un juego: crea
+  `src/cartuchos/<id>.ts` que exporte sus escenas, agrégalo a `CARTUCHOS` y ábrelo desde el menú con
+  `abrirJuego(...)`. No importes sus escenas en `main.ts` ni en el menú, o vuelven a la carga inicial
+- `src/scenes/cargando.ts`: la pantalla "Cargando cartucho" entre el menú y el juego
+- `vite.config.ts` escribe en `index.html` qué archivos necesita cada parte y cuánto pesan
+
 ## App instalable (PWA)
 
 La consola es una PWA: `public/manifest.webmanifest` más un service worker (`src/sw-template.js`,
