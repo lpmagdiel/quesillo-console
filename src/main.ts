@@ -1,5 +1,5 @@
 import { createGame, registerGameSystem, useScene } from 'nacatamalon';
-import { ACTIONS, CANVAS_H, CANVAS_MAX_H, CANVAS_MIN_H, CANVAS_W, MOBILE } from './layout';
+import { ACTIONS, CANVAS_H, CANVAS_MAX_H, CANVAS_MIN_H, CANVAS_W, LANDSCAPE, MOBILE } from './layout';
 import { Shell } from './scenes/shell';
 import { memoryStore, newRun, runStore } from './store';
 import { Menu } from './scenes/menu';
@@ -47,7 +47,7 @@ const game = createGame('#app', {
     height: CANVAS_H,
     background: '#0b0710',
     scaling: MOBILE ? 'contain' : 'integer',
-    ...(MOBILE ? { keep: 'width' as const, minHeight: CANVAS_MIN_H, maxHeight: CANVAS_MAX_H } : {}),
+    ...(MOBILE && !LANDSCAPE ? { keep: 'width' as const, minHeight: CANVAS_MIN_H, maxHeight: CANVAS_MAX_H } : {}),
     actions: ACTIONS,
 })({ Menu, Shell, Cargando, ...escenasDeCartuchos() }, start);
 

@@ -4,7 +4,7 @@ import { createScene, createSprite, createText, getColor, useActions, useGame, u
 import type { TTexture } from 'nacatamalon';
 import { createPixelTexture, createPixels, drawLine, fillCircle, fillPolygon, fillRect, setPixel } from 'nacatamalon/pixels';
 import type { TPixels } from 'nacatamalon/pixels';
-import { CANVAS_W, SX, SY, joystick } from '../layout';
+import { CANVAS_W, LANDSCAPE, SX, SY, controles, joystick } from '../layout';
 import { SCREEN_H, SCREEN_W } from '../screen';
 import { battery, ledColor } from '../battery';
 
@@ -36,13 +36,14 @@ const roundRect = (x: number, y: number, x0: number, y0: number, x1: number, y1:
     );
 };
 
-const BEZEL_BOX = { x0: 8, y0: 10, x1: CANVAS_W - 9, y1: SY + SCREEN_H + 44 };
+/** The dark glass around the screen. On its side it hugs the screen and the controls sit in the wings. */
+const BEZEL_BOX = LANDSCAPE ? { x0: SX - 14, y0: SY - 26, x1: SX + SCREEN_W + 13, y1: SY + SCREEN_H + 30 } : { x0: 8, y0: 10, x1: CANVAS_W - 9, y1: SY + SCREEN_H + 44 };
 
 type TLayout = ReturnType<typeof layoutFor>;
 
 const paintCasing = (CANVAS_H: number, L: TLayout): TPixels => {
     const p = createPixels(CANVAS_W, CANVAS_H);
-    const { DPAD, A, B, SPEAKER, STICK } = L;
+    const { DPAD, A, B, SPEAKER, STICK, k: K } = L;
     const d = p.data;
     const put = (x: number, y: number, c: number[]) => {
         const i = (y * CANVAS_W + x) * 4;
@@ -56,7 +57,10 @@ const paintCasing = (CANVAS_H: number, L: TLayout): TPixels => {
         for (let x = 0; x < CANVAS_W; x++) {
             // the body fills the whole phone; a seam runs across under the screen
             let c = BODY;
-            if (y === L.seam) c = BODY_DARK;
+            if (L.seam < 0) {
+                // on its side: the wings are rounded grips, a shade lighter at the very edge
+                if (x < 2 || x > CANVAS_W - 3) c = BODY_LIGHT;
+            } else if (y === L.seam) c = BODY_DARK;
             else if (y === L.seam + 1) c = BODY_LIGHT;
             // the dark glass around the screen
             const b = roundRect(x + 0.5, y + 0.5, BEZEL_BOX.x0, BEZEL_BOX.y0, BEZEL_BOX.x1, BEZEL_BOX.y1, bezel);
@@ -85,11 +89,11 @@ const paintCasing = (CANVAS_H: number, L: TLayout): TPixels => {
     }
     fillCircle(p, B.x + 2, B.y + 3, Math.round(31 * K), '#d8aa12');
     // speaker grille: rows of holes, cut on a slant
-    for (let row = 0; row < 7; row++) {
+    for (let row = 0; row < 7 && SPEAKER; row++) {
         for (let col = 0; col < 7; col++) {
             if (row + col < 3 || row + col > 10) continue;
-            const hx = SPEAKER.x + col * 10 - row * 2;
-            const hy = SPEAKER.y + row * 10;
+            const hx = SPEAKER.x + col * (LANDSCAPE ? 8 : 10) - row * 2;
+            const hy = SPEAKER.y + row * (LANDSCAPE ? 8 : 10);
             fillCircle(p, hx, hy, 2, '#7a5804');
             setPixel(p, hx - 1, hy - 1, '#5a4002');
         }
@@ -97,8 +101,27 @@ const paintCasing = (CANVAS_H: number, L: TLayout): TPixels => {
     return p;
 };
 
+/** Where the controls go on its side: d-pad over the stick on the left, A and B on the right, like a PSP. */
+const wideLayout = () => {
+    const wing = BEZEL_BOX.x0;
+    const lx = Math.round(wing / 2);
+    const rx = CANVAS_W - lx;
+    return {
+        seam: -1,
+        k: Math.min(1, (wing - 8) / 92),
+        DPAD: { x: lx, y: 86 },
+        STICK: { x: lx, y: 208 },
+        A: { x: rx + 16, y: 128 },
+        B: { x: rx - 22, y: 184 },
+        SELECT: { x: rx - 24, y: 36 },
+        START: { x: rx + 24, y: 36 },
+        SPEAKER: { x: rx - 26, y: 226 },
+    };
+};
+
 /** Where the controls go for a phone of this height: in the room under the screen, low enough for thumbs. */
 const layoutFor = (h: number) => {
+    if (LANDSCAPE) return wideLayout();
     // select and start sit right under the screen, away from the thumbs
     const pillsY = BEZEL_BOX.y1 + 48;
     const top = pillsY + 42;
@@ -110,6 +133,7 @@ const layoutFor = (h: number) => {
     const low = stickY;
     return {
         seam: BEZEL_BOX.y1 + 24,
+        k: K,
         DPAD: { x: 100, y: cy },
         STICK: { x: 96, y: stickY },
         A: { x: 342, y: cy - 22 },
@@ -200,14 +224,16 @@ export const Shell = () => {
         if (height !== H) scene.restart('Shell');
     });
     const L = layoutFor(H);
-    const { DPAD, A, B, SELECT, START, STICK } = L;
+    const { DPAD, A, B, SELECT, START, STICK, k: K } = L;
+    controles.length = 0;
+    controles.push({ x: DPAD.x, y: DPAD.y, r: 62 * K }, { x: STICK.x, y: STICK.y, r: 56 }, { x: A.x, y: A.y, r: 38 }, { x: B.x, y: B.y, r: 38 }, { x: SELECT.x, y: SELECT.y, r: 28 }, { x: START.x, y: START.y, r: 28 });
     const pointer = usePointer();
     createSprite({ texture: createPixelTexture(paintCasing(H, L), { key: 'shell-casing-' + H }), anchor: { x: 0, y: 0 } });
 
     // name plate under the screen, one colour a letter
     const name = 'QUESILLO CONSOLE';
     const colors = ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#4dabf7', '#9775fa', '#f783ac', '#ffffff', '', '#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#4dabf7', '#9775fa', '#f783ac'];
-    const plateY = SY + SCREEN_H + 14;
+    const plateY = SY + SCREEN_H + (LANDSCAPE ? 8 : 14);
     const letterW = 16;
     const startX = CANVAS_W / 2 - (name.length * letterW) / 2 + letterW / 2;
     [...name].forEach((ch, i) => {
@@ -221,7 +247,7 @@ export const Shell = () => {
         if (!ledColors.has(c)) ledColors.set(c, getColor(c));
         return ledColors.get(c)!;
     };
-    createText({ text: 'consola de bolsillo  ·  9 juegos', anchor: { x: 0.5, y: 0 }, transform: { x: CANVAS_W / 2, y: BEZEL_BOX.y1 + 8 }, tint: '#b8880a', font: 'nacatamalon:thin' });
+    if (!LANDSCAPE) createText({ text: 'consola de bolsillo  ·  9 juegos', anchor: { x: 0.5, y: 0 }, transform: { x: CANVAS_W / 2, y: BEZEL_BOX.y1 + 8 }, tint: '#b8880a', font: 'nacatamalon:thin' });
 
     const dpadTex: TTexture = createPixelTexture(paintDpad(), { key: 'shell-dpad' });
     const roundTex: TTexture = createPixelTexture(paintRound(), { key: 'shell-round' });
@@ -252,8 +278,9 @@ export const Shell = () => {
     zone({ x: DPAD.x, y: DPAD.y + 36, width: 50, height: 56, action: 'down' });
     zone({ x: DPAD.x - 36, y: DPAD.y, width: 56, height: 50, action: 'left' });
     zone({ x: DPAD.x + 36, y: DPAD.y, width: 56, height: 50, action: 'right' });
-    zone({ x: A.x, y: A.y, width: 76, height: 76, action: 'fire' });
-    zone({ x: B.x, y: B.y, width: 76, height: 76, action: 'dash' });
+    const big = LANDSCAPE ? 66 : 76;
+    zone({ x: A.x, y: A.y, width: big, height: big, action: 'fire' });
+    zone({ x: B.x, y: B.y, width: big, height: big, action: 'dash' });
     zone({ x: SELECT.x, y: SELECT.y, width: 64, height: 44, action: 'music' });
     zone({ x: START.x, y: START.y, width: 64, height: 44, action: 'pause' });
 

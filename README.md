@@ -61,8 +61,9 @@ Al encenderla aparece un menú para elegir entre nueve juegos:
   quedan. Los zombies salen de sus tumbas, caminan (algunos corren, los gordos aguantan más sal) y
   rodean las tumbas para llegar a vos; al morir se derriten desde la cabeza con un borde verde que
   quema, gotean y dejan un charco de cera que brilla y se evapora. Un tiro a la cabeza vale el triple.
-  En el teléfono: joystick para caminar, arrastrá el dedo en la pantalla (o la cruceta) para mirar,
-  A dispara, B recarga, con una ayuda suave para apuntar. En el escritorio: WASD, ratón (clic para
+  En el teléfono se juega en horizontal, con la consola tumbada como una PSP (en vertical pide
+  girar el teléfono): joystick para caminar, el pulgar derecho arrastra en la mitad derecha (o la
+  cruceta) para mirar, A dispara, B recarga, con una ayuda suave para apuntar. En el escritorio: WASD, ratón (clic para
   capturarlo), clic o Espacio dispara, R recarga, Shift corre. START pausa (calidad, ver rendimiento,
   sensibilidad).
   Es la prueba de fuerza de la consola: el 3D se dibuja en una vista cuya resolución cambia sola, del

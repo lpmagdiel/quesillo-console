@@ -24,7 +24,8 @@ import {
     composerVertexPosition, composerWorldPos, composerX, composerY, composerZ, composerSaturate, composerVec2, unlitLighting,
 } from 'nacatamalon/shader';
 import { createPixelTexture, normalsFromHeight } from 'nacatamalon/pixels';
-import { MOBILE, SX, SY, joystick } from '../layout';
+import { CANVAS_W, LANDSCAPE, MOBILE, SX, SY, joystick, sobreControl } from '../layout';
+import { exigirHorizontal, salirAlMenu } from '../orientacion';
 import { SCREEN_H, SCREEN_W } from '../screen';
 import {
     SKY_H, SKY_HORIZON, SKY_W, MOON_AT, ZOMBIE_UV, loftGeometry, paintBark, paintChapel, paintCrosshair, paintGround, paintHeart, paintHurt, paintLeaves, paintPath,
@@ -848,10 +849,18 @@ export const SalCeniza = () => {
         get alive() {
             return zs.filter((z) => z.on).length;
         },
+        get look() {
+            return { yaw: me.yaw, pitch: me.pitch, x: me.x, z: me.z };
+        },
         backend: () => game.getBackend(),
     };
     (window as unknown as { __salceniza: typeof api }).__salceniza = api;
+    // on a phone it only plays on its side (PSP style): two thumbs, one each side
+    const giro = exigirHorizontal('salceniza', () => scene.change('Menu'));
+    const toMenu = () => salirAlMenu(() => scene.change('Menu'));
+    let joyWas = 0;
     useCleanup(() => {
+        giro.cerrar();
         delete (window as unknown as { __salceniza?: unknown }).__salceniza;
         if (pointer.isLocked()) pointer.unlock();
     });
@@ -1315,7 +1324,15 @@ export const SalCeniza = () => {
         if (warmFrames < WARM + 20) warmFrames++;
         adaptive.update(frameMs, monitor.budget, busy);
 
-        // ---------- pause menu
+        // ---------- pause menu (turning the phone upright pauses too)
+        if (giro.girando() && !paused && state !== 'historia' && state !== 'final' && state !== 'muerto') {
+            paused = true;
+            pauseSel = 0;
+        }
+        // the stick moves through menus too: an edge each time it is pushed past half way
+        const joyNow = joystick.y < -0.5 ? -1 : joystick.y > 0.5 ? 1 : 0;
+        const joyStep = joyNow !== joyWas ? joyNow : 0;
+        joyWas = joyNow;
         if (actions.justPressed('pause') && state !== 'historia' && state !== 'final' && state !== 'muerto') {
             paused = !paused;
             pauseSel = 0;
@@ -1330,8 +1347,8 @@ export const SalCeniza = () => {
                 ? ['Jugar otra vez', 'Volver al menú']
                 : [];
         if (menuItems.length) {
-            const up = actions.justPressed('up') || keys.justPressed('w');
-            const down = actions.justPressed('down') || keys.justPressed('s');
+            const up = actions.justPressed('up') || keys.justPressed('w') || joyStep < 0;
+            const down = actions.justPressed('down') || keys.justPressed('s') || joyStep > 0;
             if (up) pauseSel = (pauseSel + menuItems.length - 1) % menuItems.length;
             if (down) pauseSel = (pauseSel + 1) % menuItems.length;
             if (up || down) sfx('blip');
@@ -1352,10 +1369,10 @@ export const SalCeniza = () => {
                 } else if (pauseSel === 3 && (pick || leftRight)) {
                     sens = sens >= 1.39 ? 0.6 : sens + 0.4;
                 } else if (pick && pauseSel === 0) paused = false;
-                else if (pick && pauseSel === 4) return scene.change('Menu');
+                else if (pick && pauseSel === 4) return toMenu();
                 if (actions.justPressed('dash')) paused = false;
             } else if (pick) {
-                if (pauseSel === 1) return scene.change('Menu');
+                if (pauseSel === 1) return toMenu();
                 if (state === 'muerto') {
                     // the same round again, with a full life
                     for (const z of zs) z.on = false;
@@ -1385,7 +1402,10 @@ export const SalCeniza = () => {
             let finger = lookFinger === null ? undefined : fingers.find((f) => f.pointerId === lookFinger);
             if (!finger) {
                 lookFinger = null;
-                const f = fingers.find((ff) => ff.screenX > SX && ff.screenX < SX + SW && ff.screenY > SY && ff.screenY < SY + SH);
+                // on the screen, or (on its side) anywhere on the right half that is not a button
+                const f = fingers.find(
+                    (ff) => !sobreControl(ff.screenX, ff.screenY) && ((ff.screenX > SX && ff.screenX < SX + SW && ff.screenY > SY && ff.screenY < SY + SH) || (LANDSCAPE && ff.screenX > CANVAS_W / 2)),
+                );
                 if (f) {
                     lookFinger = f.pointerId;
                     lookLast = { x: f.screenX, y: f.screenY };
@@ -1855,7 +1875,7 @@ export const SalCeniza = () => {
             b1 = `Ronda ${round + 1}`;
             b2 = `${r.hour}  ·  vienen ${r.count}`;
             b3 = r.big ? 'unos corren, y los gordos aguantan más sal' : r.runners ? 'y algunos corren' : '';
-            if (round === 0) b3 = MOBILE ? 'joystick: caminar · arrastrá en la pantalla para mirar · A: disparar · B: recargar' : pointer.isLocked() ? 'WASD: caminar · ratón: mirar · clic: disparar · R: recargar' : 'hacé clic para apuntar con el ratón';
+            if (round === 0) b3 = LANDSCAPE ? 'joystick: caminar · pulgar derecho: arrastrá para mirar · A: disparar · B: recargar' : MOBILE ? 'joystick: caminar · arrastrá en la pantalla para mirar · A: disparar · B: recargar' : pointer.isLocked() ? 'WASD: caminar · ratón: mirar · clic: disparar · R: recargar' : 'hacé clic para apuntar con el ratón';
         } else if (state === 'respiro') {
             b1 = 'Ronda superada';
             b2 = stateT > 1.5 ? `ya son las ${ROUNDS[round + 1]!.hour}` : '';

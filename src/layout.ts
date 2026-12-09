@@ -1,16 +1,23 @@
 // Desktop: just the screen. Phone: the screen inside a handheld console drawn by the engine,
 // with a d-pad and buttons under it. ?movil / ?escritorio in the address force one or the other.
 import type { TActionMap } from 'nacatamalon';
-import { MOBILE, SCREEN_H, SCREEN_W } from './screen';
+import { LANDSCAPE, MOBILE, SCREEN_H, SCREEN_W } from './screen';
 
-export { MOBILE };
+export { LANDSCAPE, MOBILE };
+
+/**
+ * On its side (PSP style) the canvas is a fixed shape chosen from the phone's when the page
+ * loads: 288 rows, and as wide as the phone allows, so the wings each side of the screen hold the
+ * controls.
+ */
+const WIDE_W = Math.round(Math.min(740, Math.max(620, (288 * innerWidth) / Math.max(1, innerHeight))) / 2) * 2;
 
 /** Where the game's screen sits on the canvas. */
-export const SX = MOBILE ? 18 : 0;
-export const SY = MOBILE ? 30 : 0;
-export const CANVAS_W = MOBILE ? 420 : SCREEN_W;
-/** On a phone the height follows the phone's own shape (keep: 'width'), so the console fills it. */
-export const CANVAS_H = MOBILE ? 760 : SCREEN_H;
+export const SX = LANDSCAPE ? (WIDE_W - SCREEN_W) / 2 : MOBILE ? 18 : 0;
+export const SY = LANDSCAPE ? 36 : MOBILE ? 30 : 0;
+export const CANVAS_W = LANDSCAPE ? WIDE_W : MOBILE ? 420 : SCREEN_W;
+/** On an upright phone the height follows the phone's own shape (keep: 'width'), so the console fills it. */
+export const CANVAS_H = LANDSCAPE ? 288 : MOBILE ? 760 : SCREEN_H;
 export const CANVAS_MIN_H = 640;
 export const CANVAS_MAX_H = 1100;
 
@@ -29,3 +36,7 @@ export const ACTIONS: TActionMap = [
 
 /** The phone's virtual stick, written by the console and read by the level: -1 to 1 each way. */
 export const joystick = { x: 0, y: 0, active: false };
+
+/** The round controls the console draws (x, y, radius), so a game can tell a finger on them from one aiming. */
+export const controles: Array<{ x: number; y: number; r: number }> = [];
+export const sobreControl = (x: number, y: number) => controles.some((c) => Math.hypot(x - c.x, y - c.y) < c.r);
