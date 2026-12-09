@@ -9,6 +9,7 @@
 // they end up in the first download again. Art the menu needs for its icon is fine to import.
 import type { TSceneFn, TSceneHandle } from 'nacatamalon';
 import { descargar } from './descarga';
+import { marcarJuego } from './orientacion';
 
 type TCartucho = {
     /** The scenes the file exports, by the names scene.change() uses. */
@@ -85,6 +86,7 @@ export type TPortada = { nombre?: string; color?: string };
  */
 export const abrirJuego = (scene: TSceneHandle, escena: string, portada: TPortada = {}, props?: Record<string, unknown>) => {
     const id = cartuchoDe(escena);
+    marcarJuego(id ?? null);
     if (!id || estaListo(id)) scene.change(escena, props ? { props } : undefined);
     else scene.change('Cargando', { props: { id, escena, props, ...portada } });
 };

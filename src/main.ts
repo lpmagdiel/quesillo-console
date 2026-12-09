@@ -1,6 +1,7 @@
-import { createGame, registerGameSystem, useScene } from 'nacatamalon';
+import { createGame, registerGameSystem, useGame, useScene } from 'nacatamalon';
 import { ACTIONS, CANVAS_H, CANVAS_MAX_H, CANVAS_MIN_H, CANVAS_W, LANDSCAPE, MOBILE } from './layout';
 import { Shell } from './scenes/shell';
+import { vigilarGiro } from './orientacion';
 import { memoryStore, newRun, runStore } from './store';
 import { Menu } from './scenes/menu';
 import { Cargando } from './scenes/cargando';
@@ -40,6 +41,9 @@ if (MOBILE) {
 // On a phone the game sits inside a handheld console, drawn over every scene.
 registerGameSystem('consola', () => {
     if (MOBILE) useScene().launch('Shell');
+    // a console on its side held upright: covered and frozen until the phone is turned
+    const g = useGame();
+    vigilarGiro((on) => (on ? g.pause('giro') : g.resume('giro')));
 });
 
 const game = createGame('#app', {

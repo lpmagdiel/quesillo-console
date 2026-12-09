@@ -1,3 +1,4 @@
+import { marcarJuego } from '../orientacion';
 import { createScene, createSprite, createText, getColor, useActions, useKeyboard, useScene, useSound, useUpdate } from 'nacatamalon';
 import { blitPixels, createPixelTexture, createPixels } from 'nacatamalon/pixels';
 import { MOBILE } from '../layout';
@@ -43,6 +44,7 @@ const GAMES = [
 ] as const;
 
 export const Menu = () => {
+    marcarJuego(null);
     useScreenLook();
     useScreenOffset(MENU_PAD);
     const actions = useActions();

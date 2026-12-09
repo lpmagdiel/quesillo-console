@@ -10,7 +10,7 @@ export { LANDSCAPE, MOBILE };
  * loads: 288 rows, and as wide as the phone allows, so the wings each side of the screen hold the
  * controls.
  */
-const WIDE_W = Math.round(Math.min(740, Math.max(620, (288 * innerWidth) / Math.max(1, innerHeight))) / 2) * 2;
+const WIDE_W = Math.round(Math.min(740, Math.max(620, (288 * Math.max(innerWidth, innerHeight)) / Math.max(1, Math.min(innerWidth, innerHeight)))) / 2) * 2;
 
 /** Where the game's screen sits on the canvas. */
 export const SX = LANDSCAPE ? (WIDE_W - SCREEN_W) / 2 : MOBILE ? 18 : 0;
@@ -32,6 +32,8 @@ export const ACTIONS: TActionMap = [
     { name: 'dash', bindings: [...keys('Shift', 'l'), { type: 'button', button: 'b' }] },
     { name: 'pause', bindings: [...keys('p', 'Escape', 'Enter'), { type: 'button', button: 'start' }] },
     { name: 'music', bindings: [...keys('m', 'M'), { type: 'button', button: 'back' }] },
+    /** The console's "girar" button: upright or on its side. Touch only. */
+    { name: 'girar', bindings: [] },
 ];
 
 /** The phone's virtual stick, written by the console and read by the level: -1 to 1 each way. */

@@ -7,6 +7,7 @@ import type { TPixels } from 'nacatamalon/pixels';
 import { CANVAS_W, LANDSCAPE, SX, SY, controles, joystick } from '../layout';
 import { SCREEN_H, SCREEN_W } from '../screen';
 import { battery, ledColor } from '../battery';
+import { cambiarOrientacion } from '../orientacion';
 
 const BODY = [0xf0, 0xc4, 0x19];
 const BODY_LIGHT = [0xfa, 0xde, 0x62];
@@ -89,7 +90,7 @@ const paintCasing = (CANVAS_H: number, L: TLayout): TPixels => {
     }
     fillCircle(p, B.x + 2, B.y + 3, Math.round(31 * K), '#d8aa12');
     // speaker grille: rows of holes, cut on a slant
-    for (let row = 0; row < 7 && SPEAKER; row++) {
+    for (let row = 0; row < 7 && SPEAKER && SPEAKER.y + row * (LANDSCAPE ? 8 : 10) < CANVAS_H - 4; row++) {
         for (let col = 0; col < 7; col++) {
             if (row + col < 3 || row + col > 10) continue;
             const hx = SPEAKER.x + col * (LANDSCAPE ? 8 : 10) - row * 2;
@@ -111,11 +112,12 @@ const wideLayout = () => {
         k: Math.min(1, (wing - 8) / 92),
         DPAD: { x: lx, y: 86 },
         STICK: { x: lx, y: 208 },
-        A: { x: rx + 16, y: 128 },
-        B: { x: rx - 22, y: 184 },
-        SELECT: { x: rx - 24, y: 36 },
-        START: { x: rx + 24, y: 36 },
-        SPEAKER: { x: rx - 26, y: 226 },
+        A: { x: rx + 16, y: 142 },
+        B: { x: rx - 22, y: 198 },
+        SELECT: { x: rx - 24, y: 30 },
+        START: { x: rx + 24, y: 30 },
+        GIRO: { x: rx + 24, y: 72 },
+        SPEAKER: { x: rx - 30, y: 240 },
     };
 };
 
@@ -138,8 +140,9 @@ const layoutFor = (h: number) => {
         STICK: { x: 96, y: stickY },
         A: { x: 342, y: cy - 22 },
         B: { x: 268, y: cy + 20 },
-        SELECT: { x: 170, y: pillsY },
-        START: { x: 250, y: pillsY },
+        SELECT: { x: 130, y: pillsY },
+        START: { x: 210, y: pillsY },
+        GIRO: { x: 290, y: pillsY },
         SPEAKER: { x: 318, y: Math.min(h - 84, stickY - 24) },
     };
 };
@@ -224,9 +227,9 @@ export const Shell = () => {
         if (height !== H) scene.restart('Shell');
     });
     const L = layoutFor(H);
-    const { DPAD, A, B, SELECT, START, STICK, k: K } = L;
+    const { DPAD, A, B, SELECT, START, GIRO, STICK, k: K } = L;
     controles.length = 0;
-    controles.push({ x: DPAD.x, y: DPAD.y, r: 62 * K }, { x: STICK.x, y: STICK.y, r: 56 }, { x: A.x, y: A.y, r: 38 }, { x: B.x, y: B.y, r: 38 }, { x: SELECT.x, y: SELECT.y, r: 28 }, { x: START.x, y: START.y, r: 28 });
+    controles.push({ x: DPAD.x, y: DPAD.y, r: 62 * K }, { x: STICK.x, y: STICK.y, r: 56 }, { x: A.x, y: A.y, r: 38 }, { x: B.x, y: B.y, r: 38 }, { x: SELECT.x, y: SELECT.y, r: 28 }, { x: START.x, y: START.y, r: 28 }, { x: GIRO.x, y: GIRO.y, r: 28 });
     const pointer = usePointer();
     createSprite({ texture: createPixelTexture(paintCasing(H, L), { key: 'shell-casing-' + H }), anchor: { x: 0, y: 0 } });
 
@@ -261,6 +264,7 @@ export const Shell = () => {
     const b = createSprite({ texture: roundTex, transform: { x: B.x, y: B.y, scaleX: K, scaleY: K } });
     const select = createSprite({ texture: pillTex, transform: { x: SELECT.x, y: SELECT.y, rotation: -0.45 } });
     const start = createSprite({ texture: pillTex, transform: { x: START.x, y: START.y, rotation: -0.45 } });
+    const giro = createSprite({ texture: pillTex, transform: { x: GIRO.x, y: GIRO.y, rotation: -0.45 } });
 
     const label = (text: string, x: number, y: number, color = '#8a6406') =>
         createText({ text, anchor: { x: 0.5, y: 0 }, transform: { x, y }, tint: color, font: 'nacatamalon:thin' });
@@ -270,6 +274,7 @@ export const Shell = () => {
     const bText = letter('B');
     label('música', SELECT.x + 4, SELECT.y + 16);
     label('pausa', START.x + 4, START.y + 16);
+    label(LANDSCAPE ? 'vertical' : 'horizontal', GIRO.x + 4, GIRO.y + 16);
     label('joystick', STICK.x, STICK.y + 46);
 
     // thumbs need room: the touch areas are bigger than what is drawn
@@ -283,6 +288,7 @@ export const Shell = () => {
     zone({ x: B.x, y: B.y, width: big, height: big, action: 'dash' });
     zone({ x: SELECT.x, y: SELECT.y, width: 64, height: 44, action: 'music' });
     zone({ x: START.x, y: START.y, width: 64, height: 44, action: 'pause' });
+    zone({ x: GIRO.x, y: GIRO.y, width: 64, height: 40, action: 'girar' });
 
     const pressed = getColor('#b8b0d0');
     const idle = getColor('#ffffff');
@@ -300,6 +306,9 @@ export const Shell = () => {
         bText.transform.y = b.transform.y;
         press(select, actions.isDown('music'), SELECT.x, SELECT.y);
         press(start, actions.isDown('pause'), START.x, START.y);
+        press(giro, actions.isDown('girar'), GIRO.x, GIRO.y);
+        // the console the other way round: the page loads again laid out for it
+        if (actions.justReleased('girar')) cambiarOrientacion();
         // the d-pad tilts toward the arm being pressed
         const dx = (actions.isDown('right') ? 1 : 0) - (actions.isDown('left') ? 1 : 0);
         const dy = (actions.isDown('down') ? 1 : 0) - (actions.isDown('up') ? 1 : 0);
