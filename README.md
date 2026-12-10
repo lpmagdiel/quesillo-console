@@ -50,7 +50,8 @@ Al encenderla aparece un menú para elegir entre once juegos:
   juego deja elegir entre inclinar el teléfono o apuntar con la cruceta, el joystick o tocando la
   pantalla; A dispara. En el iPhone el permiso de "Movimiento y orientación" se pide al tocar A, y el
   sensor solo funciona con una dirección https (no con `--host` por http en la red local). En la pausa
-  (START): recalibrar el centro, cambiar el control, sensibilidad e invertir arriba y abajo. En el
+  (START): recalibrar el centro, cambiar el control, sensibilidad, invertir arriba y abajo y
+  disparo automático (dispara solo cuando la mira se queda sobre una comida). En el
   escritorio se apunta con el ratón (clic dispara) o con las flechas y Espacio.
   `?juego=alvuelo&ronda=9` empieza en esa ronda y `&auto` apunta solo (para probar).
 

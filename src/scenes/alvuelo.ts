@@ -273,6 +273,9 @@ export const AlVuelo = () => {
     let aimX = W / 2;
     let aimY = (PLAY_TOP + PLAY_BOTTOM) / 2;
     let kick = 0;
+    // auto-fire: how long the aim has rested on a target, and the wait after a shot
+    let lockT = 0;
+    let autoWait = 0;
     let modo: 'tilt' | 'manual' = 'manual';
     let lastMouse = { x: -1, y: -1 };
 
@@ -281,6 +284,7 @@ export const AlVuelo = () => {
     const roundBox = createSprite({ width: 32, height: 18, anchor: { x: 0, y: 0 }, transform: { x: 3, y: hudY + 1 }, tint: '#2a1810', zIndex: 40 });
     const roundText = createText({ text: 'R1', anchor: { x: 0.5, y: 0 }, transform: { x: 19, y: hudY + 6 }, tint: COLORS.gold, zIndex: 41 });
     const corkIcons = [0, 1, 2].map((i) => createSprite({ texture: tex.cork, transform: { x: 44 + i * 11, y: hudY + 10, scaleX: 1.4, scaleY: 1.4 }, zIndex: 41 }));
+    const autoLabel = createText({ text: 'auto', anchor: { x: 0.5, y: 0 }, transform: { x: 55, y: hudY - 6 }, tint: COLORS.mint, zIndex: 41, font: 'nacatamalon:thin', visible: false });
     const SLOT_X = 82;
     const slotBox = createSprite({ width: PER_ROUND * 13 + 6, height: 18, anchor: { x: 0, y: 0 }, transform: { x: SLOT_X - 4, y: hudY + 1 }, tint: '#2a1810', zIndex: 40 });
     const slotIcons = Array.from({ length: PER_ROUND }, (_, i) => createSprite({ texture: tex.mini, anchor: { x: 0, y: 0 }, transform: { x: SLOT_X + i * 13, y: hudY + 5 }, zIndex: 41 }));
@@ -322,7 +326,7 @@ export const AlVuelo = () => {
     const info = createText({ text: '', style: { maxWidth: 330, align: 'center' }, anchor: { x: 0.5, y: 0 }, transform: { x: W / 2, y: 100 }, tint: '#ffd9a0', zIndex: 84, font: 'nacatamalon:thin' });
     const prompt = createText({ text: '', anchor: { x: 0.5, y: 0 }, transform: { x: W / 2, y: 176 }, tint: '#ffffff', zIndex: 84 });
     const prompt2 = createText({ text: '', anchor: { x: 0.5, y: 0 }, transform: { x: W / 2, y: 194 }, tint: '#c8b8e8', zIndex: 84, font: 'nacatamalon:thin' });
-    const menuLines = Array.from({ length: 6 }, (_, i) => createText({ text: '', anchor: { x: 0.5, y: 0 }, transform: { x: W / 2, y: 74 + i * 15 }, tint: '#ffffff', zIndex: 84, visible: false }));
+    const menuLines = Array.from({ length: 8 }, (_, i) => createText({ text: '', anchor: { x: 0.5, y: 0 }, transform: { x: W / 2, y: 74 + i * 15 }, tint: '#ffffff', zIndex: 84, visible: false }));
 
     // the title
     const titleShadow = createText({ text: 'NACATAMALES', style: { fontSize: 24 }, anchor: { x: 0.5, y: 0 }, transform: { x: W / 2 + 2, y: 18 }, tint: '#7a1f4a', zIndex: 91 });
@@ -737,10 +741,10 @@ export const AlVuelo = () => {
         aimX = Math.max(6, Math.min(W - 6, aimX));
         aimY = Math.max(PLAY_TOP - 8, Math.min(GROUND - 6, aimY));
     };
+    const onTarget = () => flyers.some((f) => f.on && f.mode === 'fly' && f.t >= 0 && Math.hypot(f.x - aimX, f.y - aimY) < FOODS[f.kind].radius + (modo === 'tilt' ? 7 : 4));
     const drawAim = (dt: number, on: boolean) => {
         kick = Math.max(0, kick - dt * 6);
-        let locked = false;
-        for (const f of flyers) if (f.on && f.mode === 'fly' && f.t >= 0 && Math.hypot(f.x - aimX, f.y - aimY) < FOODS[f.kind].radius + (modo === 'tilt' ? 7 : 4)) locked = true;
+        const locked = onTarget();
         cross.visible = crossGlow.visible = on;
         cross.transform.x = crossGlow.transform.x = aimX;
         cross.transform.y = crossGlow.transform.y = aimY;
@@ -754,6 +758,7 @@ export const AlVuelo = () => {
     const drawHud = () => {
         const hudOn = state !== 'title' && state !== 'permiso';
         for (const s of [roundBox, roundText, slotBox, needMark, scoreText, bestText, face, faceBack, ...corkIcons, ...slotIcons]) s.visible = hudOn;
+        autoLabel.visible = hudOn && !!st.vueloAuto;
         roundText.text = 'R' + round;
         corkIcons.forEach((c, i) => tint(c, '#ffffff', i < corks ? 1 : 0.22));
         slotIcons.forEach((s, i) => {
@@ -784,6 +789,7 @@ export const AlVuelo = () => {
         const o: string[] = ['Seguir'];
         if (modo === 'tilt') o.push('Recalibrar el centro');
         if (MOBILE && haySensor()) o.push('Apuntar con: ' + (modo === 'tilt' ? 'inclinación' : 'cruceta y toque'));
+        o.push('Disparo automático: ' + (st.vueloAuto ? 'sí' : 'no'));
         if (modo === 'tilt') o.push('Sensibilidad: ' + SENS[st.vueloSens]!.name, 'Invertir arriba y abajo: ' + (st.vueloInv ? 'sí' : 'no'));
         o.push('Salir al menú');
         return o;
@@ -1015,6 +1021,10 @@ export const AlVuelo = () => {
                     arcadeStore.set((s) => {
                         s.vueloSens = (s.vueloSens + 1) % SENS.length;
                     });
+                } else if (o.startsWith('Disparo')) {
+                    arcadeStore.set((s) => {
+                        s.vueloAuto = s.vueloAuto ? 0 : 1;
+                    });
                 } else if (o.startsWith('Invertir')) {
                     arcadeStore.set((s) => {
                         s.vueloInv = s.vueloInv ? 0 : 1;
@@ -1061,6 +1071,14 @@ export const AlVuelo = () => {
                 if (stateTime > 2) startWave();
             } else if (state === 'wave') {
                 if ((a || tap) && flyers.some((f) => f.on && f.t >= 0)) shoot();
+                // auto-fire: once the aim has rested on a target for a moment, the gun fires by itself
+                autoWait = Math.max(0, autoWait - dt);
+                lockT = onTarget() ? lockT + dt : 0;
+                if (st.vueloAuto && corks > 0 && lockT >= 0.12 && autoWait <= 0) {
+                    shoot();
+                    autoWait = 0.4;
+                    lockT = 0;
+                }
                 if (corksOutT >= 0) {
                     corksOutT -= dt;
                     if (corksOutT < 0) {
