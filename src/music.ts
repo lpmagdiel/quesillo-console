@@ -172,4 +172,6 @@ export const CHOCOYOS_THEME: TTheme = { root: 50, minor: false, tempo: 140, chor
 /** Sal y Ceniza: slow, minor, a march like a funeral band's, for the night in the cemetery. */
 export const SALCENIZA_THEME: TTheme = { root: 38, minor: true, tempo: 88, chords: [[0, 'm'], [1, 'M'], [8, 'M'], [7, 'M']], drums: 'sparse', duty: 0.5 };
 /** Jocotes en Raya: an easy-going market evening, warm and unhurried, so the players can think. */
+/** Toros Mecánicos: a brassy fiesta tune, quick and bright, for the bull ride. */
+export const TORO_THEME: TTheme = { root: 46, minor: false, tempo: 156, chords: [[0, 'M'], [5, 'M'], [7, 'M'], [0, 'M']], drums: 'drive', duty: 0.25 };
 export const RAYA_THEME: TTheme = { root: 53, minor: false, tempo: 108, chords: [[0, 'M'], [9, 'm'], [5, 'M'], [7, 'M']], drums: 'groove', duty: 0.5 };
