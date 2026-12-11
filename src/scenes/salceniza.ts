@@ -291,8 +291,11 @@ export const SalCeniza = () => {
     // the moon, from where it is painted in the sky; the one light that casts shadows
     const moonAz = MOON_AT * TAU;
     const moonEl = 0.85;
+    // shadowArea is the square the shadow map covers in front of the camera: 54 m reaches the far
+    // corners of the cemetery wall from the gate (46 left them out, with a warning); over a 2048
+    // map that is still under 3 cm a texel, far finer than the game's pixels.
     const moon = useDirectionalLight({
-        color: '#9fb6e0', intensity: 0.75, ambient: 0.2, castShadow: q.shadows, shadowArea: 46, shadowDistance: 60, shadowStrength: 0.75,
+        color: '#9fb6e0', intensity: 0.75, ambient: 0.2, castShadow: q.shadows, shadowArea: 54, shadowDistance: 60, shadowStrength: 0.75,
         transform: { rotationY: Math.PI - moonAz, rotationX: -moonEl },
     });
     // the torch under the barrels
@@ -517,7 +520,7 @@ export const SalCeniza = () => {
     // ---------- candles and lamp posts
     const waxGeo = useCylinderGeometry({ radius: 0.035, height: 0.18, segments: 6, key: 'sc-wax' });
     const candles = createMeshInstances({ geometry: waxGeo, tint: '#efe6cf', capacity: 120 });
-    const flames = createMeshInstances({ geometry: useCubeGeometry({ width: 0.035, height: 0.07, depth: 0.035, key: 'sc-flame' }), material: glowMat, capacity: 120 });
+    const flames = createMeshInstances({ geometry: useCubeGeometry({ width: 0.035, height: 0.07, depth: 0.035, key: 'sc-flame' }), material: glowMat, capacity: 120, castShadow: false });
     const flameAt: { x: number; y: number; z: number; s: number }[] = [];
     for (const c of candleSpots) {
         const n = 2 + Math.floor(rnd() * 3);
@@ -606,8 +609,9 @@ export const SalCeniza = () => {
     const cubeGeo = useCubeGeometry({ width: 1, height: 1, depth: 1, key: 'sc-unit' });
     const MAXG = 520;
     const MAXS = 260;
-    const glowP = createMeshInstances({ geometry: cubeGeo, material: glowMat, capacity: MAXG, alwaysDrawn: true });
-    const solidP = createMeshInstances({ geometry: cubeGeo, tint: '#ffffff', capacity: MAXS, alwaysDrawn: true });
+    // particles cast no shadow: specks too small to see one, and always sent to the shadow pass
+    const glowP = createMeshInstances({ geometry: cubeGeo, material: glowMat, capacity: MAXG, alwaysDrawn: true, castShadow: false });
+    const solidP = createMeshInstances({ geometry: cubeGeo, tint: '#ffffff', capacity: MAXS, alwaysDrawn: true, castShadow: false });
     type TPool = { x: Float32Array; y: Float32Array; z: Float32Array; vx: Float32Array; vy: Float32Array; vz: Float32Array; life: Float32Array; max: Float32Array; size: Float32Array; grow: Float32Array; r: Float32Array; g: Float32Array; b: Float32Array; grav: Float32Array; drag: Float32Array; spin: Float32Array; n: number; cap: number };
     const pool = (cap: number): TPool => ({
         x: new Float32Array(cap), y: new Float32Array(cap), z: new Float32Array(cap), vx: new Float32Array(cap), vy: new Float32Array(cap), vz: new Float32Array(cap),
@@ -624,7 +628,7 @@ export const SalCeniza = () => {
     };
     // falling ash in the air round the player: the volcano never stops
     const ASH = 260;
-    const ash = createMeshInstances({ geometry: cubeGeo, material: glowMat, capacity: ASH, alwaysDrawn: true });
+    const ash = createMeshInstances({ geometry: cubeGeo, material: glowMat, capacity: ASH, alwaysDrawn: true, castShadow: false });
     const ashP = Array.from({ length: ASH }, () => ({ x: range(-12, 12), y: range(0, 8), z: range(-12, 12), s: range(0.015, 0.04), w: rnd() * TAU }));
 
     // ---------- the shotgun in your hands: blued barrels, a wooden stock, the torch taped under
@@ -1178,6 +1182,8 @@ export const SalCeniza = () => {
         zParts.torso.count = n;
         zParts.head.count = n;
         for (const g of [zParts.arm, zParts.fore, zParts.leg, zParts.shin]) g.count = n * 2;
+        // an empty group still counted for the shadows, placed at the origin
+        if (zGroups[0]!.castShadow !== n > 0) for (const g of zGroups) g.castShadow = n > 0;
     };
 
     // ---------- particles' frame

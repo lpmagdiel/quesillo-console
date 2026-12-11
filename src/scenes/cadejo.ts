@@ -15,6 +15,7 @@ import {
     createMaterial, createMeshInstances, createScene, createSprite, createSpriteTexture, createText, getColor, mergeGeometries, resizeSpriteTexture,
     useActions, useAmbientLight, useCamera3d, useCleanup, useConeGeometry, useCubeGeometry, useCylinderGeometry, useDirectionalLight, useFog, useGame, useKeyboard,
     usePlaneGeometry, usePointLight, usePointer, useScene, useScreenSpace, useSelf, useSong, useSound, useSpawn, useSphereGeometry, useUpdate, useWorldOffScreen,
+    transformForward,
 } from 'nacatamalon';
 import type { TMeshMaterial, TCamera3d, TGeometry, TMeshInstancePlacement, TMeshInstances, TPointLight, TSprite, TText } from 'nacatamalon';
 import { bloom, useFilter } from 'nacatamalon/effects';
@@ -359,8 +360,9 @@ export const Cadejo = () => {
     const ambient = useAmbientLight({ color: '#4a5a88', ground: '#2a3024', intensity: 0.8 });
     const moonAz = MOON_AT * TAU;
     const moonEl = Math.atan((SKY_HORIZON - MOON_ROW) / FOCAL);
+    const SHADOW_AREA = 34;
     const moon = useDirectionalLight({
-        color: '#a8bce8', intensity: 0.7, ambient: 0.15, castShadow: q.shadows, shadowArea: 34, shadowDistance: 40, shadowStrength: 0.7,
+        color: '#a8bce8', intensity: 0.7, ambient: 0.15, castShadow: q.shadows, shadowArea: SHADOW_AREA, shadowDistance: 40, shadowStrength: 0.7,
         transform: { rotationY: Math.PI - moonAz, rotationX: -moonEl },
     });
     // Lupe's candil: warm, flickering, carried in her hand
@@ -591,11 +593,19 @@ export const Cadejo = () => {
     };
 
     // ---------- the world's models: one group per shape and surface, refilled when the road grows
-    type TG = { g: TMeshInstances; n: number };
+    // A group that casts shadows comes in two: `g` casts and `far` doesn't. The moon's shadow map
+    // only covers SHADOW_AREA metres in front of the camera, but the engine sends a group to it
+    // whole as soon as any of it is inside, and these groups span the whole road laid (well over
+    // 100 m): most of what went into the map fell outside it. So the pieces near Lupe live in `g`
+    // and the rest in `far`, and a few are moved each frame as she runs (see sweepShadows). Both
+    // draw the same, so the picture doesn't change; only the shadow pass draws less.
+    type TPiece = { x: number; y: number; z: number; rotY: number; sx: number; sy: number; sz: number; tint: string | null; rotX: number; rotZ: number; near: boolean; slot: number };
+    type TG = { g: TMeshInstances; n: number; far: TMeshInstances | null; pieces: TPiece[]; nearSlots: TPiece[]; farSlots: TPiece[]; cursor: number; reach: number };
     const groups: TG[] = [];
-    const G = (geometry: TGeometry, material: unknown, capacity: number, castShadow = true): TG => {
-        const g = createMeshInstances({ geometry, material, capacity, castShadow, boundsMargin: 1 } as Parameters<typeof createMeshInstances>[0]);
-        const r = { g, n: 0 };
+    /** `reach`: how far outside the shadow square a tall model still shades into it, in metres. */
+    const G = (geometry: TGeometry, material: unknown, capacity: number, castShadow = true, reach = 0): TG => {
+        const make = (cast: boolean) => createMeshInstances({ geometry, material, capacity, castShadow: cast, boundsMargin: 1 } as Parameters<typeof createMeshInstances>[0]);
+        const r: TG = { g: make(castShadow), n: 0, far: castShadow ? make(false) : null, pieces: [], nearSlots: [], farSlots: [], cursor: 0, reach };
         groups.push(r);
         return r;
     };
@@ -613,25 +623,25 @@ export const Cadejo = () => {
         rockBox: G(cube, rockMat, 700),
         mossRock: G(cube, mossRockMat, 500),
         plank: G(cube, plankMat, 160),
-        post: G(postGeo, timberMat, 200),
+        post: G(postGeo, timberMat, 200, true, 3),
         rope: G(ropeGeo, ropeMat, 400, false),
-        frame: G(frameGeo, timberMat, 80),
+        frame: G(frameGeo, timberMat, 80, true, 3),
         lampGlass: G(lampGlassGeo, glowMat, 120, false),
-        streetLamp: G(streetLampGeo, metalMat, 80),
+        streetLamp: G(streetLampGeo, metalMat, 80, true, 4),
         bush: G(bushGeo, coffeeMat, 4200),
-        banana: G(bananaGeo, bananaMat, 300),
-        bananaStem: G(cyl(0.12, 1, 6, 'bstem'), barkMat, 300),
-        trunk: G(trunkGeo, barkMat, 200),
-        canopy: G(leafBlock, canopyMat, 2600),
-        giant: G(giantGeo, paleBarkMat, 220),
+        banana: G(bananaGeo, bananaMat, 300, true, 4),
+        bananaStem: G(cyl(0.12, 1, 6, 'bstem'), barkMat, 300, true, 4),
+        trunk: G(trunkGeo, barkMat, 200, true, 14),
+        canopy: G(leafBlock, canopyMat, 2600, true, 14),
+        giant: G(giantGeo, paleBarkMat, 220, true, 18),
         vine: G(vineGeo, vineMat, 900, false),
         beard: G(stand, beardMat, 600, false),
         fern: G(fernGeo, fernMat, 2400, false),
         tuft: G(tuftGeo, tuftMat, 2400, false),
         mush: G(mushGeo, glowMat, 300, false),
         stone: G(ball, mossRockMat, 900),
-        house: G(cube, adobeMat, 160),
-        roof: G(roofGeo, roofMat, 160),
+        house: G(cube, adobeMat, 160, true, 6),
+        roof: G(roofGeo, roofMat, 160, true, 8),
         facade0: G(facadeGeo, facadeMats[0], 160, false),
         facade1: G(facadeGeo, facadeMats[1], 160, false),
         pennant: G(pennantGeo, pennantMat, 60, false),
@@ -910,6 +920,12 @@ export const Cadejo = () => {
     const tintBox = { r: 1, g: 1, b: 1, a: 1 };
     const putI = (grp: TG, x: number, y: number, z: number, rotY = 0, sx = 1, sy = 1, sz = 1, tint: string | null = null, rotX = 0, rotZ = 0) => {
         if (grp.n >= grp.g.capacity) return;
+        if (grp.far) {
+            // kept until the rebuild ends, then shared out between near and far
+            const p = (grp.pieces[grp.n++] ??= { x: 0, y: 0, z: 0, rotY: 0, sx: 1, sy: 1, sz: 1, tint: null, rotX: 0, rotZ: 0, near: false, slot: 0 });
+            p.x = x; p.y = y; p.z = z; p.rotY = rotY; p.sx = sx; p.sy = sy; p.sz = sz; p.tint = tint; p.rotX = rotX; p.rotZ = rotZ;
+            return;
+        }
         place.x = x; place.y = y; place.z = z; place.rotationY = rotY; place.rotationX = rotX; place.rotation = rotZ;
         place.scaleX = sx; place.scaleY = sy; place.scaleZ = sz; place.tint = tint ?? '#ffffff'; place.quaternion = null; place.data = undefined;
         grp.g.set(grp.n++, place);
@@ -1228,6 +1244,114 @@ export const Cadejo = () => {
         }
     };
 
+    // ---------- shadows only from what the moon's shadow map covers
+    // The map is a square SHADOW_AREA wide, facing the moon, centred half of it in front of the
+    // camera (placed as the engine places it). A piece casts while its place is inside that square
+    // seen from the moon (as the engine judges it), or a tall model's reach outside it; it joins
+    // a metre inside, so one on the edge doesn't swap groups every check.
+    const HALF = SHADOW_AREA / 2;
+    const NEAR_IN = -1;
+    const focus = { x: 0, y: 0, z: 0 };
+    const toMoon = { x: 0, y: 0, z: -1 };
+    const lightRight = { x: 1, y: 0, z: 0 };
+    const lightUp = { x: 0, y: 1, z: 0 };
+    /** Where the shadow square is now, and which way the moon shines. */
+    const aimShadows = () => {
+        const c = eye.cam;
+        if (!c) return;
+        const f = transformForward({ ...c.transform, quaternion: null });
+        focus.x = c.transform.x + f.x * (SHADOW_AREA / 2);
+        focus.y = c.transform.y + f.y * (SHADOW_AREA / 2);
+        focus.z = c.transform.z + f.z * (SHADOW_AREA / 2);
+        const l = transformForward({ ...moon.transform, quaternion: null });
+        toMoon.x = l.x; toMoon.y = l.y; toMoon.z = l.z;
+        // the engine's own axes for the square: right = up × light, up = light × right
+        const k = Math.hypot(l.z, l.x) || 1;
+        lightRight.x = l.z / k; lightRight.y = 0; lightRight.z = -l.x / k;
+        lightUp.x = l.y * lightRight.z - l.z * lightRight.y;
+        lightUp.y = l.z * lightRight.x - l.x * lightRight.z;
+        lightUp.z = l.x * lightRight.y - l.y * lightRight.x;
+    };
+    /** The moon casts while the quality has shadows, and in the warm-up, which tries both. */
+    const wantSplit = () => q.shadows || warmFrames <= WARM;
+    let splitShadows = false;
+    const writePiece = (into: TMeshInstances, slot: number, p: TPiece) => {
+        place.x = p.x; place.y = p.y; place.z = p.z; place.rotationY = p.rotY; place.rotationX = p.rotX; place.rotation = p.rotZ;
+        place.scaleX = p.sx; place.scaleY = p.sy; place.scaleZ = p.sz; place.tint = p.tint ?? '#ffffff'; place.quaternion = null; place.data = undefined;
+        into.set(slot, place);
+    };
+    /** How far outside the shadow square a piece is (negative inside), its reach counted. */
+    const gap = (p: TPiece, reach: number) => {
+        const vx = p.x - focus.x;
+        const vy = p.y - focus.y;
+        const vz = p.z - focus.z;
+        const a = Math.abs(vx * lightRight.x + vy * lightRight.y + vz * lightRight.z);
+        const b = Math.abs(vx * lightUp.x + vy * lightUp.y + vz * lightUp.z);
+        return Math.max(a, b) - HALF - reach;
+    };
+    /** Shares a group's pieces out after a rebuild: all near while the moon casts no shadow. */
+    const settle = (grp: TG) => {
+        const far = grp.far!;
+        let a = 0;
+        let b = 0;
+        for (let i = 0; i < grp.n; i++) {
+            const p = grp.pieces[i]!;
+            p.near = !splitShadows || gap(p, grp.reach) < 0;
+            if (p.near) {
+                grp.nearSlots[a] = p;
+                p.slot = a;
+                writePiece(grp.g, a++, p);
+            } else {
+                grp.farSlots[b] = p;
+                p.slot = b;
+                writePiece(far, b++, p);
+            }
+        }
+        grp.g.count = a;
+        far.count = b;
+        grp.cursor = 0;
+    };
+    /** Moves a piece from near to far or back: the last of its old group takes its slot. */
+    const movePiece = (grp: TG, p: TPiece) => {
+        const fromG = p.near ? grp.g : grp.far!;
+        const toG = p.near ? grp.far! : grp.g;
+        const fromS = p.near ? grp.nearSlots : grp.farSlots;
+        const toS = p.near ? grp.farSlots : grp.nearSlots;
+        const lastSlot = fromG.count - 1;
+        const last = fromS[lastSlot]!;
+        if (last !== p) {
+            fromS[p.slot] = last;
+            last.slot = p.slot;
+            writePiece(fromG, p.slot, last);
+        }
+        fromG.count = lastSlot;
+        const k = toG.count;
+        toS[k] = p;
+        p.slot = k;
+        writePiece(toG, k, p);
+        toG.count = k + 1;
+        p.near = !p.near;
+    };
+    /** Each frame checks a sixth of every group's pieces: at full speed Lupe runs about 2 m meanwhile. */
+    const sweepShadows = () => {
+        if (wantSplit() !== splitShadows) {
+            needRebuild = true;
+            return;
+        }
+        if (!splitShadows) return;
+        aimShadows();
+        for (const grp of groups) {
+            if (!grp.far || grp.n === 0) continue;
+            const step = Math.ceil(grp.n / 6);
+            for (let k = 0; k < step; k++) {
+                const p = grp.pieces[grp.cursor]!;
+                grp.cursor = (grp.cursor + 1) % grp.n;
+                const d = gap(p, grp.reach);
+                if (p.near ? d > 0 : d < NEAR_IN) movePiece(grp, p);
+            }
+        }
+    };
+
     let builtVersion = -1;
     let lastBuildMs = 0;
     const rebuild = () => {
@@ -1260,7 +1384,12 @@ export const Cadejo = () => {
                 }
             }
         }
-        for (const g of groups) g.g.count = g.n;
+        splitShadows = wantSplit();
+        aimShadows();
+        for (const g of groups) {
+            if (g.far) settle(g);
+            else g.g.count = g.n;
+        }
         builtVersion = world.version;
         needRebuild = false;
         lastBuildMs = performance.now() - t0;
@@ -2165,6 +2294,7 @@ export const Cadejo = () => {
         world.extend(me.seg.start + me.s, q.far + 40);
         world.prune(me.seg.id);
         if (world.version !== builtVersion || needRebuild) rebuild();
+        else sweepShadows();
 
         // ---------- the trail, for the cadejo
         updatePos();
