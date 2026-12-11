@@ -20,6 +20,8 @@ import { drawAscensorIcon } from '../arcade/ascensor-icon';
 import { ascensorStore } from '../arcade/ascensor-store';
 import { drawCorreoIcon } from '../arcade/correo-icon';
 import { correoStore } from '../arcade/correo-store';
+import { drawEcoIcon } from '../arcade/eco-icon';
+import { ecoStore } from '../arcade/eco-store';
 import { useArcadeInput } from '../arcade/input';
 import { arcadeStore, menuChoice } from '../arcade/store';
 import { memoryStore } from '../store';
@@ -56,6 +58,7 @@ const GAMES = [
     { scene: 'Fritanga', name: 'Fritanga Express', blurb: 'Cociná contra el reloj y que nadie se vaya con hambre', color: '#ff9a2e' },
     { scene: 'Ascensor', name: 'El último ascensor', blurb: 'Subí 50 pisos con el tiempo congelado', color: '#e8bc5a' },
     { scene: 'Correo', name: 'Correo Fantasma', blurb: 'Repartí cartas a los fantasmas y descubrí qué pasó', color: '#7fe3d4' },
+    { scene: 'Eco', name: 'Eco', blurb: 'Soplá el caracol para ver, sin que te oigan', color: '#5ff2ff' },
 ] as const;
 
 export const Menu = () => {
@@ -92,6 +95,7 @@ export const Menu = () => {
         { texture: createPixelTexture(drawFritangaIcon(), { key: 'menu-fritanga' }), scale: 1 },
         { texture: createPixelTexture(drawAscensorIcon(), { key: 'menu-ascensor' }), scale: 1 },
         { texture: createPixelTexture(drawCorreoIcon(), { key: 'menu-correo' }), scale: 0.95 },
+        { texture: createPixelTexture(drawEcoIcon(), { key: 'menu-eco' }), scale: 1 },
     ];
     // a carousel: one game at a time in the middle, its neighbours peeking in at the sides
     const CW = 132;
@@ -151,7 +155,9 @@ export const Menu = () => {
                                         ? 'Récord: ' + (fritangaStore.state.record ? 'C$' + fritangaStore.state.record : '-') + '   ·   Noches: ' + fritangaStore.state.noches + '/5'
                                         : sel === 13
                                           ? 'Mejor piso: ' + (ascensorStore.state.record || '-') + '/50' + (ascensorStore.state.final ? '   ·   ¡Reloj con cuerda!' : '')
-                                          : 'Cartas: ' + correoStore.state.cartas + '/9   ·   Noches: ' + correoStore.state.noches + '/4' + (correoStore.state.noches >= 4 ? '   ·   ¡Misterio resuelto!' : '');
+                                          : sel === 14
+                                            ? 'Cartas: ' + correoStore.state.cartas + '/9   ·   Noches: ' + correoStore.state.noches + '/4' + (correoStore.state.noches >= 4 ? '   ·   ¡Misterio resuelto!' : '')
+                                            : 'Récord: ' + (ecoStore.state.record || '-') + '   ·   Cuevas: ' + ecoStore.state.cuevas + '/5';
         dots.forEach((d, i) => (d.tint = getColor(i === sel ? GAMES[sel]!.color : '#4a4460')));
     };
     show();
