@@ -22,7 +22,7 @@ if (nivel > 0) {
 
 // ?juego=mitosis, ?juego=tanquetas or ?juego=linfocito skips the console's menu.
 const juego = new URLSearchParams(location.search).get('juego');
-const first = juego === 'mitosis' ? 'Mitosis' : juego === 'tanquetas' ? 'Tanquetas' : juego === 'robanavidad' ? 'Robanavidad' : juego === 'volcanazo' ? 'Volcanazo' : juego === 'carreta' ? 'Carreta' : juego === 'comando' ? 'Comando' : juego === 'alvuelo' ? 'AlVuelo' : juego === 'salceniza' ? 'SalCeniza' : juego === 'chocoyos' ? 'Chocoyos' : juego === 'raya' ? 'Raya' : juego === 'toro' ? 'Toro' : juego === 'fritanga' ? 'Fritanga' : juego === 'ascensor' ? 'Ascensor' : juego === 'linfocito' ? 'Title' : 'Menu';
+const first = juego === 'mitosis' ? 'Mitosis' : juego === 'tanquetas' ? 'Tanquetas' : juego === 'robanavidad' ? 'Robanavidad' : juego === 'volcanazo' ? 'Volcanazo' : juego === 'carreta' ? 'Carreta' : juego === 'comando' ? 'Comando' : juego === 'alvuelo' ? 'AlVuelo' : juego === 'salceniza' ? 'SalCeniza' : juego === 'chocoyos' ? 'Chocoyos' : juego === 'raya' ? 'Raya' : juego === 'toro' ? 'Toro' : juego === 'fritanga' ? 'Fritanga' : juego === 'ascensor' ? 'Ascensor' : juego === 'correo' ? 'Correo' : juego === 'linfocito' ? 'Title' : 'Menu';
 const start = nivel > 0 ? 'Level' : first;
 
 // Starting straight in a game: download it first, under the page's loading bar.
