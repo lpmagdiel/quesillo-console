@@ -1,10 +1,10 @@
-# Quesillo Console · 13 juegos
+# Quesillo Console · 14 juegos
 
 Emulación de una consola retro usando el motor de juegos [NacatamalOn](https://github.com/nacatamalcore/nacatamalon).
 
 Quesillo Console ([quesilloconsole.com](https://quesilloconsole.com)): una consola de bolsillo en pixel art
 hecha con el motor [NacatamalOn](https://nacatamalon.com/).
-Al encenderla aparece un menú para elegir entre trece juegos:
+Al encenderla aparece un menú para elegir entre catorce juegos:
 
 - **Linfocito T**: eres un linfocito T que recorre el cuerpo humano eliminando virus (todo lo de abajo).
 - **Mitosis**: puzle de bloques que caen, hechos de células. Cada fila completa es tejido que se divide.
@@ -139,12 +139,25 @@ Al encenderla aparece un menú para elegir entre trece juegos:
   `?juego=fritanga&noche=3` empieza en esa noche, `&jugar` salta la historia, `&libre` la noche libre,
   `&auto` juega solo, `&dios` nadie se enoja y `&corta` hace las noches de 25 segundos.
 
+- **Eco**: un juego a oscuras. Una marejada reventó el lente del faro de Punta Caracol y los pedazos
+  rodaron a las cuevas de abajo. Luci baja por una cuerda con el caracol de su abuela: la cueva está
+  negra, y solo cuando sopla el eco corre por la roca (siguiendo los túneles, no a través de las
+  paredes) y enseña el mapa unos segundos. Pero ahí viven los cegatones, ciegos y todo orejas: cada
+  sonido los atrae a ver qué fue, y si te huelen de cerca te persiguen. Dejá apretado A para cargar el
+  soplido (entre más lo cargás, más lejos llega, y más lejos te oyen), B tira una piedrita para
+  distraerlos. Cinco cuevas generadas desde una semilla (la Cueva del Faro, las Grutas de la Marea con
+  charcos que chapotean, la Galería de los Murciélagos que salen volando con alboroto, el Pozo de las
+  Goteras y la Cámara del Lente), con el Abuelo Tencho contando la historia entre ellas, más una cueva
+  sin fin. Juntá todos los pedazos y volvé a la cuerda; menos soplidos dan bono de silencio. Los
+  récords se guardan aparte (`src/arcade/eco-store.ts`). `?juego=eco&cueva=3` empieza en esa cueva,
+  `&jugar` salta la historia, `&sinfin` la cueva sin fin, `&auto` juega solo y `&dios` no te atrapan.
+
 El LED de energía de la consola muestra la batería real del teléfono (rojo, naranja, amarillo,
 verde; parpadea suave mientras carga) con la Battery Status API. Safari (iPhone, Mac) y Firefox no
 la tienen: ahí el LED se queda verde.
 
 En cada juego, START pausa y B en la pausa o en su portada vuelve al menú. `?juego=mitosis`,
-`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga` o `?juego=linfocito` en la dirección saltan el menú.
+`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga`, `?juego=eco` o `?juego=linfocito` en la dirección saltan el menú.
 
 ## Cómo jugar
 

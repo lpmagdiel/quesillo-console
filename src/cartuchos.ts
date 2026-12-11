@@ -31,6 +31,7 @@ export const CARTUCHOS = {
     raya: { escenas: ['Raya'], cargar: () => import('./cartuchos/raya') },
     toro: { escenas: ['Toro'], cargar: () => import('./cartuchos/toro') },
     fritanga: { escenas: ['Fritanga'], cargar: () => import('./cartuchos/fritanga') },
+    eco: { escenas: ['Eco'], cargar: () => import('./cartuchos/eco') },
 } satisfies Record<string, TCartucho>;
 
 export type TCartuchoId = keyof typeof CARTUCHOS;
