@@ -13,6 +13,7 @@ import { drawFood } from '../arcade/vuelo-art';
 import { drawCenizaIcon } from '../arcade/ceniza-icon';
 import { drawChocoyosIcon } from '../arcade/chocoyo-art';
 import { drawRayaIcon } from '../arcade/raya-art';
+import { drawToroIcon } from '../arcade/toro-art';
 import { useArcadeInput } from '../arcade/input';
 import { arcadeStore, menuChoice } from '../arcade/store';
 import { memoryStore } from '../store';
@@ -45,6 +46,7 @@ const GAMES = [
     { scene: 'SalCeniza', name: 'Sal y Ceniza', blurb: 'Derrite zombies con sal hasta el amanecer (3D)', color: '#c6ff4a' },
     { scene: 'Chocoyos', name: 'Chocoyos en Fila', blurb: 'Junta a los chocoyitos en fila y llévalos al nido', color: '#ff6fae' },
     { scene: 'Raya', name: 'Jocotes en Raya', blurb: 'Cuatro en raya contra la compu o contra un amigo', color: '#ff4d6d' },
+    { scene: 'Toro', name: 'Toros Mecánicos', blurb: 'Aguanta en el toro mecánico de las fiestas', color: '#ff8a3c' },
 ] as const;
 
 export const Menu = () => {
@@ -77,6 +79,7 @@ export const Menu = () => {
         { texture: createPixelTexture(drawCenizaIcon(), { key: 'menu-salceniza' }), scale: 2.2 },
         { texture: createPixelTexture(drawChocoyosIcon(), { key: 'menu-chocoyos' }), scale: 1.25 },
         { texture: createPixelTexture(drawRayaIcon(), { key: 'menu-raya' }), scale: 0.95 },
+        { texture: createPixelTexture(drawToroIcon(), { key: 'menu-toro' }), scale: 0.95 },
     ];
     // a carousel: one game at a time in the middle, its neighbours peeking in at the sides
     const CW = 132;
@@ -128,7 +131,9 @@ export const Menu = () => {
                                 ? 'Zombies derretidos: ' + (arcadeStore.state.salceniza || '-')
                                 : sel === 9
                                   ? 'Récord: ' + (arcadeStore.state.chocoyos || '-') + '   ·   Etapas: ' + arcadeStore.state.chocoyosEtapa + '/5'
-                                  : 'Victorias: ' + (arcadeStore.state.raya || '-') + '   ·   Rivales vencidos: ' + arcadeStore.state.rayaNivel + '/4';
+                                  : sel === 10
+                                    ? 'Victorias: ' + (arcadeStore.state.raya || '-') + '   ·   Rivales vencidos: ' + arcadeStore.state.rayaNivel + '/4'
+                                    : 'Récord: ' + (arcadeStore.state.toro || '-') + '   ·   Velocidad domada: ' + (arcadeStore.state.toroVel || '-') + '/10';
         dots.forEach((d, i) => (d.tint = getColor(i === sel ? GAMES[sel]!.color : '#4a4460')));
     };
     show();
