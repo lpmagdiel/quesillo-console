@@ -16,6 +16,8 @@ import { drawRayaIcon } from '../arcade/raya-art';
 import { drawToroIcon } from '../arcade/toro-art';
 import { drawFritangaIcon } from '../arcade/fritanga-icon';
 import { fritangaStore } from '../arcade/fritanga-store';
+import { drawAscensorIcon } from '../arcade/ascensor-icon';
+import { ascensorStore } from '../arcade/ascensor-store';
 import { useArcadeInput } from '../arcade/input';
 import { arcadeStore, menuChoice } from '../arcade/store';
 import { memoryStore } from '../store';
@@ -50,6 +52,7 @@ const GAMES = [
     { scene: 'Raya', name: 'Jocotes en Raya', blurb: 'Cuatro en raya contra la compu o contra un amigo', color: '#ff4d6d' },
     { scene: 'Toro', name: 'Toros Mecánicos', blurb: 'Aguanta en el toro mecánico de las fiestas', color: '#ff8a3c' },
     { scene: 'Fritanga', name: 'Fritanga Express', blurb: 'Cociná contra el reloj y que nadie se vaya con hambre', color: '#ff9a2e' },
+    { scene: 'Ascensor', name: 'El último ascensor', blurb: 'Subí 50 pisos con el tiempo congelado', color: '#e8bc5a' },
 ] as const;
 
 export const Menu = () => {
@@ -84,6 +87,7 @@ export const Menu = () => {
         { texture: createPixelTexture(drawRayaIcon(), { key: 'menu-raya' }), scale: 0.95 },
         { texture: createPixelTexture(drawToroIcon(), { key: 'menu-toro' }), scale: 0.95 },
         { texture: createPixelTexture(drawFritangaIcon(), { key: 'menu-fritanga' }), scale: 1 },
+        { texture: createPixelTexture(drawAscensorIcon(), { key: 'menu-ascensor' }), scale: 1 },
     ];
     // a carousel: one game at a time in the middle, its neighbours peeking in at the sides
     const CW = 132;
@@ -139,7 +143,9 @@ export const Menu = () => {
                                     ? 'Victorias: ' + (arcadeStore.state.raya || '-') + '   ·   Rivales vencidos: ' + arcadeStore.state.rayaNivel + '/4'
                                     : sel === 11
                                       ? 'Récord: ' + (arcadeStore.state.toro || '-') + '   ·   Velocidad domada: ' + (arcadeStore.state.toroVel || '-') + '/10'
-                                      : 'Récord: ' + (fritangaStore.state.record ? 'C$' + fritangaStore.state.record : '-') + '   ·   Noches: ' + fritangaStore.state.noches + '/5';
+                                      : sel === 12
+                                        ? 'Récord: ' + (fritangaStore.state.record ? 'C$' + fritangaStore.state.record : '-') + '   ·   Noches: ' + fritangaStore.state.noches + '/5'
+                                        : 'Mejor piso: ' + (ascensorStore.state.record || '-') + '/50' + (ascensorStore.state.final ? '   ·   ¡Reloj con cuerda!' : '');
         dots.forEach((d, i) => (d.tint = getColor(i === sel ? GAMES[sel]!.color : '#4a4460')));
     };
     show();
