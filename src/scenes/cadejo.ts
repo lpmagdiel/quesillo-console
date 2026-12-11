@@ -356,7 +356,7 @@ export const Cadejo = () => {
 
     // ---------- light and air
     const fog = useFog({ color: '#0b1220', near: 8, far: q.far, height: { top: -2, bottom: -26 } });
-    const ambient = useAmbientLight({ color: '#3a4a70', ground: '#1a1f18', intensity: 0.5 });
+    const ambient = useAmbientLight({ color: '#4a5a88', ground: '#2a3024', intensity: 0.8 });
     const moonAz = MOON_AT * TAU;
     const moonEl = Math.atan((SKY_HORIZON - MOON_ROW) / FOCAL);
     const moon = useDirectionalLight({
@@ -369,6 +369,7 @@ export const Cadejo = () => {
     const LAMPS = 7;
     const lampPool: TPointLight[] = Array.from({ length: LAMPS }, () => usePointLight({ color: '#ffb45a', intensity: 0, range: 8, ambient: 0 }));
     // the White Cadejo's own glow
+    const roadLight = usePointLight({ color: '#c8d6ff', intensity: 1.3, range: 15, ambient: 0 });
     const ghostLight = usePointLight({ color: '#bfe0ff', intensity: 0, range: 6, ambient: 0 });
     // the Black Cadejo's ember glow, red on the road round it
     const emberLight = usePointLight({ color: '#ff3a14', intensity: 0, range: 4.5, ambient: 0 });
@@ -782,7 +783,7 @@ export const Cadejo = () => {
         hud.powerBack = createSprite({ width: 64, height: 5, anchor: { x: 0.5, y: 0 }, tint: '#10141c', transform: { x: SX + SW / 2, y: SY + SH - 12 }, zIndex: 20 });
         hud.powerBar = createSprite({ width: 62, height: 3, anchor: { x: 0, y: 0 }, tint: '#bfe0ff', transform: { x: SX + SW / 2 - 31, y: SY + SH - 11 }, zIndex: 21 });
         hud.powerName = t('', SW / 2, SH - 22, '#bfe0ff', 8, { x: 0.5, y: 0 }, true);
-        hud.hint = t('', SW / 2, SH - 34, '#e8e0c8', 8, { x: 0.5, y: 0 }, true);
+        hud.hint = t('', SW / 2, 30, '#e8e0c8', 8, { x: 0.5, y: 0 }, true);
         hud.banner = t('', SW / 2, SH / 2 - 44, '#f2ecd8', 16, { x: 0.5, y: 0.5 });
         hud.banner2 = t('', SW / 2, SH / 2 - 26, '#ffd27a', 8, { x: 0.5, y: 0.5 });
         hud.banner3 = t('', SW / 2, SH / 2 - 14, '#d8d2c0', 8, { x: 0.5, y: 0.5 }, true);
@@ -1713,8 +1714,8 @@ export const Cadejo = () => {
         candil.transform.x = fl.x;
         candil.transform.y = fl.y + 0.1;
         candil.transform.z = fl.z;
-        candil.intensity = (1.5 + (me.candil > 0 ? 1.4 : 0)) * flick * (dead > 0.9 ? 0.6 : 1);
-        candil.range = me.candil > 0 ? 15 : 9;
+        candil.intensity = (2 + (me.candil > 0 ? 1.2 : 0)) * flick * (dead > 0.9 ? 0.6 : 1);
+        candil.range = me.candil > 0 ? 16 : 12;
         return fl;
     };
 
@@ -2015,7 +2016,7 @@ export const Cadejo = () => {
             sfx('howl', 0.9);
             setTimeout(() => sfx('growl', 0.7), 500);
             danger = 0.85;
-            say('¡Corré!', BIOME_NAMES[me.seg.biome]!, MOBILE ? 'deslizá: ← → carril y curva · ↑ saltar · ↓ agacharse' : '← → carril y curva · ↑ saltar · ↓ agacharse', 4);
+            say('', '', '', 0);
         }
 
         // ---------- running
@@ -2224,6 +2225,16 @@ export const Cadejo = () => {
             ghostLight.intensity = 0;
         }
 
+        // ---------- the light on the road ahead: what is coming is never in the dark
+        {
+            const ahead = Math.min(9, me.seg.n * CELL - me.s + 1.5);
+            const ap = segPoint(me.seg, me.s + Math.max(3, ahead), 0, { x: 0, z: 0 });
+            roadLight.transform.x = ap.x;
+            roadLight.transform.y = 3.2;
+            roadLight.transform.z = ap.z;
+            roadLight.color = getColor(me.seg.biome === 2 ? '#ffc890' : '#c8d6ff');
+            roadLight.intensity = state === 'historia' ? 0.6 : 1.3;
+        }
         // ---------- the camera: behind and above, swinging round the corners
         const cy = camYaw.v;
         const fx = -Math.sin(cy);
@@ -2261,12 +2272,12 @@ export const Cadejo = () => {
         const mist = biome === 1 ? 1 : 0;
         const fogCol = inMine ? '#0a0806' : lerpHex(mist ? '#1a2630' : '#0b1220', '#c89a8a', dawn * 0.85);
         fog.color = getColor(fogCol);
-        fog.near = inMine ? 4 : mist ? 4 : 9 + dawn * 10;
-        fog.far = inMine ? Math.min(q.far, 38) : mist ? q.far * 0.72 : q.far;
+        fog.near = inMine ? 8 : mist ? 7 : 12 + dawn * 10;
+        fog.far = inMine ? Math.min(q.far, 46) : mist ? q.far * 0.82 : q.far;
         moon.color = getColor(lerpHex('#a8bce8', '#ffc890', dawn));
-        moon.intensity = inMine ? 0.05 : 0.7 + dawn * 0.6;
-        ambient.color = getColor(inMine ? '#2a2018' : lerpHex(mist ? '#3a5068' : '#34446a', '#9a8090', dawn));
-        ambient.intensity = inMine ? 0.32 : 0.48 + dawn * 0.45;
+        moon.intensity = inMine ? 0.05 : 1.05 + dawn * 0.5;
+        ambient.color = getColor(inMine ? '#4a3828' : lerpHex(mist ? '#4a6080' : '#46588a', '#a89098', dawn));
+        ambient.intensity = inMine ? 0.62 : 0.8 + dawn * 0.35;
         if (hud.skyDawn) hud.skyDawn.tint = rgba(1, 1, 1, dawn);
         // lightning over the cloud forest
         lightningT -= dt;
@@ -2495,6 +2506,12 @@ export const Cadejo = () => {
             b3 = `récord ${record} pts · noches superadas ${stats.nights}`;
         }
         if (paused) b1 = b2 = b3 = '';
+        const top = state === 'corriendo';
+        if (hud.banner && hud.banner2 && hud.banner3) {
+            hud.banner.transform.y = SY + (top ? 44 : SH / 2 - 44);
+            hud.banner2.transform.y = SY + (top ? 60 : SH / 2 - 26);
+            hud.banner3.transform.y = SY + (top ? 71 : SH / 2 - 14);
+        }
         setText(hud.banner, b1);
         setText(hud.banner2, b2);
         setText(hud.banner3, b3);
