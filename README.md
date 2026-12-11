@@ -1,10 +1,10 @@
-# Quesillo Console · 14 juegos
+# Quesillo Console · 16 juegos
 
 Emulación de una consola retro usando el motor de juegos [NacatamalOn](https://github.com/nacatamalcore/nacatamalon).
 
 Quesillo Console ([quesilloconsole.com](https://quesilloconsole.com)): una consola de bolsillo en pixel art
 hecha con el motor [NacatamalOn](https://nacatamalon.com/).
-Al encenderla aparece un menú para elegir entre catorce juegos:
+Al encenderla aparece un menú para elegir entre dieciséis juegos:
 
 - **Linfocito T**: eres un linfocito T que recorre el cuerpo humano eliminando virus (todo lo de abajo).
 - **Mitosis**: puzle de bloques que caen, hechos de células. Cada fila completa es tejido que se divide.
@@ -139,6 +139,36 @@ Al encenderla aparece un menú para elegir entre catorce juegos:
   `?juego=fritanga&noche=3` empieza en esa noche, `&jugar` salta la historia, `&libre` la noche libre,
   `&auto` juega solo, `&dios` nadie se enoja y `&corta` hace las noches de 25 segundos.
 
+- **El Último Ascensor**: 31 de diciembre, 11:59 de la noche. El reloj del techo de la Torre Aurora, en
+  Managua, se trabó y el tiempo se congeló: la gente quieta con el vaso en alto, el confeti colgando en
+  el aire. Solo se mueven Lía (la nieta del ascensorista, con su gorra roja) y Doña Polea, el ascensor
+  más viejo de la torre, que habla. Hay que subir los 50 pisos y darle cuerda al reloj. Cada piso es un
+  minijuego corto, más difícil cuanto más arriba: engranajes que caen (atrapalos y esquivá los clavos),
+  goteras, la botonera (repetir una secuencia), el péndulo (A en lo verde), la puerta trabada (machacar
+  A), un laberinto, cucarachas (la dirección del hoyo donde salen), maletas que vienen rodando (saltar
+  con A) y contar relojes. En la cabina se ve qué juego toca antes de abrir las puertas. Cada diez
+  pisos hay un descanso desde donde se puede seguir después. En el camino aparecen objetos (llave
+  maestra, reloj de arena, paraguas, llave de cuerda, lupa y dado), pero en la cabina solo caben tres:
+  si encontrás un cuarto, escogés cuál dejar. En la cabina, ◀ ▶ elige un objeto y B lo usa; A abre las
+  puertas. Se empieza con tres cuerdas (vidas). `?juego=ascensor&piso=25` empieza en ese piso,
+  `&mini=pasillo` juega siempre ese minijuego, `&objetos=llave,dado` da esos objetos, `&auto` juega solo
+  y `&dios` no pierde cuerda. Los récords se guardan aparte (`src/arcade/ascensor-store.ts`).
+
+- **Correo Fantasma**: aventura de misterio vista desde arriba. Medianoche en San Telmo del Lago: Tito, el
+  cartero nuevo, se baja del último bus y descubre que en el pueblo no queda nadie vivo. La gente son
+  fantasmas que llevan cincuenta años esperando sus cartas, y Don Cipriano, el jefe de correos, le da la
+  bolsa cada noche. Cada sobre trae una pista de a quién buscar ("la casa de la ropa tendida", "pesca en la
+  punta del muelle") y cada entrega cuenta un pedazo de lo que pasó la noche de la fiesta. Cuatro noches:
+  la niebla abre un barrio por noche (el muelle, la plaza, la loma con el telégrafo y la represa rajada) y
+  la última noche solo queda un telegrama urgente. El pueblo está a oscuras: lo que se ve es lo que alumbra
+  la lámpara (luces 2D del motor), y los fantasmas solo aparecen bajo la luz. El aceite se gasta; los
+  faroles se encienden con A y la rellenan, y las sombras que vagan en lo oscuro no entran a su luz. Si una
+  sombra te toca se apaga una vela (tres velas); B alza la lámpara: alumbra más, espanta y deshace las
+  sombras, pero gasta aceite rápido. Los sobres de arriba laten más rápido cuanto más cerca está su fantasma.
+  Cruceta o joystick para caminar, A habla, entrega o enciende, START pausa (ver las cartas, diario de
+  pistas). Los avances se guardan aparte (`src/arcade/correo-store.ts`). `?juego=correo&noche=3` empieza
+  en esa noche, `&jugar` salta la historia, `&auto` reparte solo y `&dios` sin daño y sin gastar aceite.
+
 - **Eco**: un juego a oscuras. Una marejada reventó el lente del faro de Punta Caracol y los pedazos
   rodaron a las cuevas de abajo. Luci baja por una cuerda con el caracol de su abuela: la cueva está
   negra, y solo cuando sopla el eco corre por la roca (siguiendo los túneles, no a través de las
@@ -157,7 +187,7 @@ verde; parpadea suave mientras carga) con la Battery Status API. Safari (iPhone,
 la tienen: ahí el LED se queda verde.
 
 En cada juego, START pausa y B en la pausa o en su portada vuelve al menú. `?juego=mitosis`,
-`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga`, `?juego=eco` o `?juego=linfocito` en la dirección saltan el menú.
+`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga`, `?juego=ascensor`, `?juego=correo`, `?juego=eco` o `?juego=linfocito` en la dirección saltan el menú.
 
 ## Cómo jugar
 
