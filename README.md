@@ -1,10 +1,10 @@
-# Quesillo Console · 16 juegos
+# Quesillo Console · 17 juegos
 
 Emulación de una consola retro usando el motor de juegos [NacatamalOn](https://github.com/nacatamalcore/nacatamalon).
 
 Quesillo Console ([quesilloconsole.com](https://quesilloconsole.com)): una consola de bolsillo en pixel art
 hecha con el motor [NacatamalOn](https://nacatamalon.com/).
-Al encenderla aparece un menú para elegir entre dieciséis juegos:
+Al encenderla aparece un menú para elegir entre diecisiete juegos:
 
 - **Linfocito T**: eres un linfocito T que recorre el cuerpo humano eliminando virus (todo lo de abajo).
 - **Mitosis**: puzle de bloques que caen, hechos de células. Cada fila completa es tejido que se divide.
@@ -182,12 +182,30 @@ Al encenderla aparece un menú para elegir entre dieciséis juegos:
   récords se guardan aparte (`src/arcade/eco-store.ts`). `?juego=eco&cueva=3` empieza en esa cueva,
   `&jugar` salta la historia, `&sinfin` la cueva sin fin, `&auto` juega solo y `&dios` no te atrapan.
 
+- **Noche de Cadejos**: una carrera en 3D sin fin por la montaña de Matagalpa. Lupe vuelve de noche
+  por el camino real con un candil y se le olvida lo que siempre le dijo su abuela: nunca silbar. Le
+  sale el Cadejo Negro, con ojos de brasa y arrastrando su cadena, y hay que correr hasta que
+  amanezca: por los cafetales en terrazas, el bosque nublado con sus árboles gigantes y puentes
+  colgantes sobre el río, la mina vieja con vetas de oro y faroles, y las calles de San Ramón con
+  casas de colores y banderines. ← → cambian de carril, o doblan en las curvas (si no doblás a tiempo
+  te estrellás); ↑ o A salta, ↓ o B se agacha; en el teléfono también se desliza el dedo en la
+  pantalla. Tropezar acerca al Cadejo Negro, y dos tropiezos seguidos te alcanza. Las luciérnagas dan
+  puntos; el Cadejo Blanco te cuida de un golpe y el candil de luz atrae las luciérnagas. Cada 2800 m
+  amanece (bono) y la noche siguiente es más rápida. La música son capas que se suman con la
+  velocidad y el peligro, cambia de tono en cada lugar, y los pasos suenan distinto en tierra, piedra,
+  madera o grava. Usa la misma calidad adaptativa que Sal y Ceniza (`src/arcade/calidad.ts`): la
+  imagen 3D va de la mitad al doble de pixeles, con sombras, bloom, plantas y partículas según lo que
+  aguante el aparato; en la pausa se puede fijar y ver el rendimiento. Los récords se guardan aparte
+  (`src/arcade/cadejo-store.ts`). `?juego=cadejo&jugar` salta la historia, `&zona=0..3` empieza en
+  ese lugar, `&auto` corre solo, `&dios` no se cae, `&calidad=0..6` fija la calidad, `&perf` muestra
+  los tiempos, `&cerca` deja al Cadejo Negro pegado y `&mudo` sin sonido.
+
 El LED de energía de la consola muestra la batería real del teléfono (rojo, naranja, amarillo,
 verde; parpadea suave mientras carga) con la Battery Status API. Safari (iPhone, Mac) y Firefox no
 la tienen: ahí el LED se queda verde.
 
 En cada juego, START pausa y B en la pausa o en su portada vuelve al menú. `?juego=mitosis`,
-`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga`, `?juego=ascensor`, `?juego=correo`, `?juego=eco` o `?juego=linfocito` en la dirección saltan el menú.
+`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga`, `?juego=ascensor`, `?juego=correo`, `?juego=eco`, `?juego=cadejo` o `?juego=linfocito` en la dirección saltan el menú.
 
 ## Cómo jugar
 
