@@ -51,7 +51,7 @@ const GOD = QUERY.has('dios');
 const VITRINA = QUERY.has('vitrina');
 const NOPART = QUERY.has('sinpart');
 const NOZ = QUERY.has('sinz');
-const FIXED_Q = QUERY.has('calidad') ? Math.max(0, Math.min(6, Math.floor(Number(QUERY.get('calidad'))))) : -1;
+const FIXED_Q = QUERY.has('calidad') ? Math.max(0, Math.min(7, Math.floor(Number(QUERY.get('calidad'))))) : -1;
 
 /** Pixels of the screen per radian at its middle: the sky panorama is painted at this rate. */
 const FOCAL = SKY_W / TAU;
@@ -69,8 +69,15 @@ const QUALITY: TQuality[] = [
     { name: 'muy alta', scale: 1, shadows: true, bloom: true, grass: 1, perPixel: true, lamps: 1, particles: 1, far: 42, ash: 1 },
     { name: 'ultra', scale: 1.5, shadows: true, bloom: true, grass: 1, perPixel: true, lamps: 1, particles: 1, far: 44, ash: 1 },
     { name: 'máxima', scale: 2, shadows: true, bloom: true, grass: 1, perPixel: true, lamps: 1, particles: 1, far: 46, ash: 1 },
+    // EXPERIMENTAL: every number of máxima doubled (pixels per side, grass, lamps, particles, how
+    // far you see, falling ash). Only chosen by hand in the pause menu (or ?calidad=7), never by
+    // the automatic ladder and never saved as the starting level: it is there to try out how far
+    // the graphics go, whatever the frame rate.
+    { name: 'EXPERIMENTAL', scale: 4, shadows: true, bloom: true, grass: 2, perPixel: true, lamps: 2, particles: 2, far: 92, ash: 2 },
 ];
-const TOP_Q = QUALITY.length - 1;
+/** The highest level the automatic ladder may pick; the one after it is EXPERIMENTAL. */
+const TOP_Q = QUALITY.length - 2;
+const EXP_Q = QUALITY.length - 1;
 
 // ---------------------------------------------------------------- the world's plan
 
@@ -488,8 +495,15 @@ export const SalCeniza = () => {
         { geometry: useCubeGeometry({ width: 0.7, height: 0.12, depth: 0.12, key: 'sc-wcross-b' }), y: 0.95 },
         { geometry: useCubeGeometry({ width: 0.8, height: 0.12, depth: 1.7, key: 'sc-wcross-mound' }), y: 0.06, z: 0.8 },
     ]);
-    const graveGroups = [0, 1, 2, 3].map(() => createMeshInstances({ geometry: graveGeo, material: stoneMat, capacity: 60 }));
-    const crossGroups = [0, 1, 2, 3].map(() => createMeshInstances({ geometry: crossGeo, material: woodMat, capacity: 30 }));
+    // in 16 groups of 11 m squares: a group is culled, and judged for the moon's shadow, as a whole
+    // (four quarters of the cemetery each had one beside the camera that was mostly out of view)
+    const TILES = 4;
+    const tileOf = (x: number, z: number) => {
+        const t = (v: number) => Math.max(0, Math.min(TILES - 1, Math.floor(((v + A) / (2 * A)) * TILES)));
+        return t(x) + t(z) * TILES;
+    };
+    const graveGroups = Array.from({ length: TILES * TILES }, () => createMeshInstances({ geometry: graveGeo, material: stoneMat, capacity: 30 }));
+    const crossGroups = Array.from({ length: TILES * TILES }, () => createMeshInstances({ geometry: crossGeo, material: woodMat, capacity: 16 }));
     /** Where the dead can come up from: in front of each grave. */
     const graves: { x: number; z: number }[] = [];
     const candleSpots: { x: number; z: number }[] = [];
@@ -500,15 +514,15 @@ export const SalCeniza = () => {
             const x = gx + range(-0.15, 0.15);
             const z = gz + range(-0.2, 0.2);
             if (!freeOf(x, z, 0.6) || rnd() < 0.16) continue;
-            const quad = (x < 0 ? 0 : 1) + (z < 0 ? 0 : 2);
+            const tile = tileOf(x, z);
             const tilt = range(-0.08, 0.08);
             if (rnd() < 0.72) {
-                const grp = graveGroups[quad]!;
+                const grp = graveGroups[tile]!;
                 grp.set(grp.count, { x, y: 0, z, rotationY: range(-0.06, 0.06), rotation: tilt, tint: rnd() < 0.3 ? '#c8c0b0' : '#ffffff' });
                 block(x, z, 0.95, 1.95, 1.2);
                 graves.push({ x, z: z + 1.35 });
             } else {
-                const grp = crossGroups[quad]!;
+                const grp = crossGroups[tile]!;
                 grp.set(grp.count, { x, y: 0, z, rotationY: range(-0.1, 0.1), rotation: tilt * 2, tint: '#ffffff' });
                 block(x, z - 0.1, 0.4, 0.4, 1.3);
                 graves.push({ x, z: z + 0.6 });
@@ -516,10 +530,13 @@ export const SalCeniza = () => {
             if (rnd() < 0.22) candleSpots.push({ x: x + range(-0.3, 0.3), z: z + range(-0.5, 0.5) });
         }
     }
+    // squares with no graves (the chapel's side, the walls): nothing to draw or shade
+    for (const g of [...graveGroups, ...crossGroups]) if (g.count === 0) g.visible = g.castShadow = false;
 
     // ---------- candles and lamp posts
     const waxGeo = useCylinderGeometry({ radius: 0.035, height: 0.18, segments: 6, key: 'sc-wax' });
-    const candles = createMeshInstances({ geometry: waxGeo, tint: '#efe6cf', capacity: 120 });
+    // candles are too small for a shadow worth drawing
+    const candles = createMeshInstances({ geometry: waxGeo, tint: '#efe6cf', capacity: 120, castShadow: false });
     const flames = createMeshInstances({ geometry: useCubeGeometry({ width: 0.035, height: 0.07, depth: 0.035, key: 'sc-flame' }), material: glowMat, capacity: 120, castShadow: false });
     const flameAt: { x: number; y: number; z: number; s: number }[] = [];
     for (const c of candleSpots) {
@@ -538,35 +555,42 @@ export const SalCeniza = () => {
         { geometry: useCylinderGeometry({ radius: 0.06, height: 3, segments: 6, key: 'sc-pole' }), y: 1.5 },
         { geometry: useCubeGeometry({ width: 0.34, height: 0.06, depth: 0.34, key: 'sc-lantern-cap' }), y: 3.25 },
     ]);
-    const poles = createMeshInstances({ geometry: poleGeo, tint: '#1e2228', specular: '#30343a', capacity: 12 });
-    const lanterns = createMeshInstances({ geometry: useCubeGeometry({ width: 0.24, height: 0.3, depth: 0.24, key: 'sc-lantern' }), material: glowMat, capacity: 12 });
+    // each pole a model of its own: one group spread over the whole cemetery was judged for the
+    // moon's shadow by its middle, often out of the shadow square while poles in view were in it
+    const lanterns = createMeshInstances({ geometry: useCubeGeometry({ width: 0.24, height: 0.3, depth: 0.24, key: 'sc-lantern' }), material: glowMat, capacity: 12, castShadow: false });
     const posts = [[2.4, 8], [-2.4, -8], [2.4, -14], [-2.4, 14], [8, 2.4], [-8, -2.4], [-15, 2.4], [15, -2.4]] as const;
     posts.forEach(([x, z], i) => {
         block(x, z, 0.2, 0.2, 3);
-        poles.set(i, { x, z });
+        createMesh({ geometry: poleGeo, tint: '#1e2228', specular: '#30343a', transform: { x, z } });
         lanterns.set(i, { x, y: 3.05, z, tint: '#ffcf73' });
         lamp(x, 2.9, z, '#ffb45a', 1.25, 8.5);
     });
     // the candles' own warm glow, a few lamps low over the biggest clusters
     for (const c of candleSpots.slice(0, 8)) lamp(c.x, 0.7, c.z, '#ff9c3a', 0.9, 3.2);
+    // lamps 1 lights these; lamps 2 (EXPERIMENTAL) adds lamps over the next candle clusters, as
+    // many again as the engine allows (a scene holds 32 lights: moon, torch and shot flash too)
+    const BASE_LAMPS = lamps.length;
+    for (const c of candleSpots.slice(8, 8 + Math.min(BASE_LAMPS, 31 - 3 - BASE_LAMPS))) lamp(c.x, 0.7, c.z, '#ff9c3a', 0.9, 3.2);
 
     // ---------- grass, thousands of blades, in four groups
     const bladeGeo = useConeGeometry({ radius: 0.045, height: 0.42, segments: 3, key: 'sc-blade' });
     const GRASS_PER = 1100;
-    const grass = [0, 1, 2, 3].map(() => createMeshInstances({ geometry: bladeGeo, material: grassMat, capacity: GRASS_PER, boundsMargin: 0.3, castShadow: false }));
+    /** Blades planted in each group: twice GRASS_PER, for EXPERIMENTAL's thicker grass. */
+    const GRASS_ROOM = GRASS_PER * 2;
+    const grass = [0, 1, 2, 3].map(() => createMeshInstances({ geometry: bladeGeo, material: grassMat, capacity: GRASS_ROOM, boundsMargin: 0.3, castShadow: false }));
     const grassCount = [0, 0, 0, 0];
     const GREENS = ['#2f4a2c', '#3b5a33', '#4a6a3a', '#2a4228', '#56703f', '#6b6a3a'];
-    for (let k = 0; k < GRASS_PER * 4 * 3 && grassCount.some((c) => c < GRASS_PER); k++) {
+    for (let k = 0; k < GRASS_ROOM * 4 * 3 && grassCount.some((c) => c < GRASS_ROOM); k++) {
         const x = range(-A + 0.6, A - 0.6);
         const z = range(-A + 0.6, A - 0.6);
         if (Math.abs(x) < 1.7 || Math.abs(z) < 1.7) continue;
         if (obstacles.some((b) => x > b.x0 - 0.1 && x < b.x1 + 0.1 && z > b.z0 - 0.1 && z < b.z1 + 0.1)) continue;
         const quad = (x < 0 ? 0 : 1) + (z < 0 ? 0 : 2);
-        if (grassCount[quad]! >= GRASS_PER) continue;
+        if (grassCount[quad]! >= GRASS_ROOM) continue;
         const h = range(0.6, 1.4);
         grass[quad]!.set(grassCount[quad]!++, { x, y: 0.2 * h, z, rotationY: rnd() * TAU, scaleY: h, rotation: range(-0.25, 0.25), tint: GREENS[Math.floor(rnd() * GREENS.length)]! });
     }
-    const applyGrass = (k: number) => grass.forEach((g, i) => (g.count = Math.floor(grassCount[i]! * k)));
+    const applyGrass = (k: number) => grass.forEach((g, i) => (g.count = Math.min(grassCount[i]!, Math.floor(Math.min(grassCount[i]!, GRASS_PER) * k))));
 
     // ---------- the zombies: four groups of parts (heads, bodies, arms, legs), shared by all
     const U = ZOMBIE_UV;
@@ -610,13 +634,14 @@ export const SalCeniza = () => {
     const MAXG = 520;
     const MAXS = 260;
     // particles cast no shadow: specks too small to see one, and always sent to the shadow pass
-    const glowP = createMeshInstances({ geometry: cubeGeo, material: glowMat, capacity: MAXG, alwaysDrawn: true, castShadow: false });
-    const solidP = createMeshInstances({ geometry: cubeGeo, tint: '#ffffff', capacity: MAXS, alwaysDrawn: true, castShadow: false });
+    // room for twice the particles (EXPERIMENTAL); `cap` stays what particles 1 may use
+    const glowP = createMeshInstances({ geometry: cubeGeo, material: glowMat, capacity: MAXG * 2, alwaysDrawn: true, castShadow: false });
+    const solidP = createMeshInstances({ geometry: cubeGeo, tint: '#ffffff', capacity: MAXS * 2, alwaysDrawn: true, castShadow: false });
     type TPool = { x: Float32Array; y: Float32Array; z: Float32Array; vx: Float32Array; vy: Float32Array; vz: Float32Array; life: Float32Array; max: Float32Array; size: Float32Array; grow: Float32Array; r: Float32Array; g: Float32Array; b: Float32Array; grav: Float32Array; drag: Float32Array; spin: Float32Array; n: number; cap: number };
-    const pool = (cap: number): TPool => ({
-        x: new Float32Array(cap), y: new Float32Array(cap), z: new Float32Array(cap), vx: new Float32Array(cap), vy: new Float32Array(cap), vz: new Float32Array(cap),
-        life: new Float32Array(cap), max: new Float32Array(cap), size: new Float32Array(cap), grow: new Float32Array(cap), r: new Float32Array(cap), g: new Float32Array(cap), b: new Float32Array(cap),
-        grav: new Float32Array(cap), drag: new Float32Array(cap), spin: new Float32Array(cap), n: 0, cap,
+    const pool = (cap: number, room = cap * 2): TPool => ({
+        x: new Float32Array(room), y: new Float32Array(room), z: new Float32Array(room), vx: new Float32Array(room), vy: new Float32Array(room), vz: new Float32Array(room),
+        life: new Float32Array(room), max: new Float32Array(room), size: new Float32Array(room), grow: new Float32Array(room), r: new Float32Array(room), g: new Float32Array(room), b: new Float32Array(room),
+        grav: new Float32Array(room), drag: new Float32Array(room), spin: new Float32Array(room), n: 0, cap,
     });
     const gp = pool(MAXG);
     const sp = pool(MAXS);
@@ -628,8 +653,8 @@ export const SalCeniza = () => {
     };
     // falling ash in the air round the player: the volcano never stops
     const ASH = 260;
-    const ash = createMeshInstances({ geometry: cubeGeo, material: glowMat, capacity: ASH, alwaysDrawn: true, castShadow: false });
-    const ashP = Array.from({ length: ASH }, () => ({ x: range(-12, 12), y: range(0, 8), z: range(-12, 12), s: range(0.015, 0.04), w: rnd() * TAU }));
+    const ash = createMeshInstances({ geometry: cubeGeo, material: glowMat, capacity: ASH * 2, alwaysDrawn: true, castShadow: false });
+    const ashP = Array.from({ length: ASH * 2 }, () => ({ x: range(-12, 12), y: range(0, 8), z: range(-12, 12), s: range(0.015, 0.04), w: rnd() * TAU }));
 
     // ---------- the shotgun in your hands: blued barrels, a wooden stock, the torch taped under
     const flashMat = createMaterial({ shader: 'mesh3d', blend: 'additive', lighting: unlitLighting(), tint: 'rgba(255,190,90,0.85)' });
@@ -819,13 +844,13 @@ export const SalCeniza = () => {
         applyGrass(q.grass);
         fog.far = q.far;
         if (eye.cam) eye.cam.far = q.far + 4;
-        const lit = Math.ceil(lamps.length * q.lamps);
+        const lit = Math.min(lamps.length, Math.ceil(BASE_LAMPS * q.lamps));
         lamps.forEach((l, i) => (l.light.intensity = i < lit ? l.base : 0));
-        ash.count = Math.floor(ASH * q.ash);
+        ash.count = Math.min(ASH * 2, Math.floor(ASH * q.ash));
         if (FIXED_Q < 0) arcadeStore.set((s) => void (s.salcenizaCal = Math.min(level, 4)));
         monitor.skip();
     };
-    const adaptive = createAdaptive({ top: TOP_Q, start: startQ, apply: applyQuality, fixed: FIXED_Q >= 0 });
+    const adaptive = createAdaptive({ top: TOP_Q, max: EXP_Q, start: startQ, apply: applyQuality, fixed: FIXED_Q >= 0 });
     applyQuality(startQ);
 
     // the test harness reads this
@@ -1363,11 +1388,12 @@ export const SalCeniza = () => {
             if (paused) {
                 if (pauseSel === 1 && (pick || leftRight)) {
                     // automatic, then each level fixed
-                    const opts = [-1, 0, 1, 2, 3, 4, 5, 6];
+                    const opts = [-1, 0, 1, 2, 3, 4, 5, 6, EXP_Q];
                     const cur = adaptive.fixed ? adaptive.level + 1 : 0;
                     const next = opts[(cur + (leftRight || 1) + opts.length) % opts.length]!;
                     adaptive.fixed = next >= 0;
                     if (next >= 0) adaptive.force(next);
+                    else if (adaptive.level > TOP_Q) adaptive.force(TOP_Q); // back to automatic from EXPERIMENTAL
                     sfx('blip');
                 } else if (pauseSel === 2 && (pick || leftRight)) {
                     showPerf = !showPerf;

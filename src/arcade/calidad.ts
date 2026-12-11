@@ -107,8 +107,8 @@ export type TMonitor = ReturnType<typeof createMonitor>;
  * Moves a quality level between 0 and `top` to keep frames on time. `apply` is called with the
  * new level whenever it changes.
  */
-export const createAdaptive = (opts: { top: number; start: number; apply: (level: number) => void; fixed?: boolean }) => {
-    let level = Math.max(0, Math.min(opts.top, opts.start));
+export const createAdaptive = (opts: { top: number; start: number; apply: (level: number) => void; fixed?: boolean; max?: number }) => {
+    let level = Math.max(0, Math.min(opts.fixed ? (opts.max ?? opts.top) : opts.top, opts.start));
     /** Seconds since the last change: the frames right after one are not judged. */
     let since = 0;
     /** Seconds with no dropped frame. */
@@ -143,9 +143,12 @@ export const createAdaptive = (opts: { top: number; start: number; apply: (level
         get changes() {
             return changes;
         },
-        /** Force a level (a player's choice, a test): the automatic changes stop while `fixed`. */
+        /**
+         * Force a level (a player's choice, a test): the automatic changes stop while `fixed`. It
+         * can go past `top` up to `max` (an experimental level the automatic ladder never picks).
+         */
         force: (to: number) => {
-            set(Math.max(0, Math.min(opts.top, to)));
+            set(Math.max(0, Math.min(opts.max ?? opts.top, to)));
         },
         fixed: !!opts.fixed,
         /**
