@@ -1,10 +1,10 @@
-# Quesillo Console · 14 juegos
+# Quesillo Console · 15 juegos
 
 Emulación de una consola retro usando el motor de juegos [NacatamalOn](https://github.com/nacatamalcore/nacatamalon).
 
 Quesillo Console ([quesilloconsole.com](https://quesilloconsole.com)): una consola de bolsillo en pixel art
 hecha con el motor [NacatamalOn](https://nacatamalon.com/).
-Al encenderla aparece un menú para elegir entre catorce juegos:
+Al encenderla aparece un menú para elegir entre quince juegos:
 
 - **Linfocito T**: eres un linfocito T que recorre el cuerpo humano eliminando virus (todo lo de abajo).
 - **Mitosis**: puzle de bloques que caen, hechos de células. Cada fila completa es tejido que se divide.
@@ -139,6 +139,21 @@ Al encenderla aparece un menú para elegir entre catorce juegos:
   `?juego=fritanga&noche=3` empieza en esa noche, `&jugar` salta la historia, `&libre` la noche libre,
   `&auto` juega solo, `&dios` nadie se enoja y `&corta` hace las noches de 25 segundos.
 
+- **El Último Ascensor**: 31 de diciembre, 11:59 de la noche. El reloj del techo de la Torre Aurora, en
+  Managua, se trabó y el tiempo se congeló: la gente quieta con el vaso en alto, el confeti colgando en
+  el aire. Solo se mueven Lía (la nieta del ascensorista, con su gorra roja) y Doña Polea, el ascensor
+  más viejo de la torre, que habla. Hay que subir los 50 pisos y darle cuerda al reloj. Cada piso es un
+  minijuego corto, más difícil cuanto más arriba: engranajes que caen (atrapalos y esquivá los clavos),
+  goteras, la botonera (repetir una secuencia), el péndulo (A en lo verde), la puerta trabada (machacar
+  A), un laberinto, cucarachas (la dirección del hoyo donde salen), maletas que vienen rodando (saltar
+  con A) y contar relojes. En la cabina se ve qué juego toca antes de abrir las puertas. Cada diez
+  pisos hay un descanso desde donde se puede seguir después. En el camino aparecen objetos (llave
+  maestra, reloj de arena, paraguas, llave de cuerda, lupa y dado), pero en la cabina solo caben tres:
+  si encontrás un cuarto, escogés cuál dejar. En la cabina, ◀ ▶ elige un objeto y B lo usa; A abre las
+  puertas. Se empieza con tres cuerdas (vidas). `?juego=ascensor&piso=25` empieza en ese piso,
+  `&mini=pasillo` juega siempre ese minijuego, `&objetos=llave,dado` da esos objetos, `&auto` juega solo
+  y `&dios` no pierde cuerda. Los récords se guardan aparte (`src/arcade/ascensor-store.ts`).
+
 - **Correo Fantasma**: aventura de misterio vista desde arriba. Medianoche en San Telmo del Lago: Tito, el
   cartero nuevo, se baja del último bus y descubre que en el pueblo no queda nadie vivo. La gente son
   fantasmas que llevan cincuenta años esperando sus cartas, y Don Cipriano, el jefe de correos, le da la
@@ -159,7 +174,7 @@ verde; parpadea suave mientras carga) con la Battery Status API. Safari (iPhone,
 la tienen: ahí el LED se queda verde.
 
 En cada juego, START pausa y B en la pausa o en su portada vuelve al menú. `?juego=mitosis`,
-`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga`, `?juego=correo` o `?juego=linfocito` en la dirección saltan el menú.
+`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga`, `?juego=ascensor`, `?juego=correo` o `?juego=linfocito` en la dirección saltan el menú.
 
 ## Cómo jugar
 
