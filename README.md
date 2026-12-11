@@ -1,10 +1,10 @@
-# Quesillo Console · 12 juegos
+# Quesillo Console · 13 juegos
 
 Emulación de una consola retro usando el motor de juegos [NacatamalOn](https://github.com/nacatamalcore/nacatamalon).
 
 Quesillo Console ([quesilloconsole.com](https://quesilloconsole.com)): una consola de bolsillo en pixel art
 hecha con el motor [NacatamalOn](https://nacatamalon.com/).
-Al encenderla aparece un menú para elegir entre doce juegos:
+Al encenderla aparece un menú para elegir entre trece juegos:
 
 - **Linfocito T**: eres un linfocito T que recorre el cuerpo humano eliminando virus (todo lo de abajo).
 - **Mitosis**: puzle de bloques que caen, hechos de células. Cada fila completa es tejido que se divide.
@@ -123,12 +123,28 @@ Al encenderla aparece un menú para elegir entre doce juegos:
   cambiar el control y la sensibilidad. `?juego=toro&vel=5` empieza en esa velocidad, `&jugar` se
   salta la portada y la historia, `&auto` monta solo y `&dios` no se cae (para probar).
 
+- **Fritanga Express**: cocina contra el reloj. Doña Tina se torció la muñeca y te deja su fritanga una
+  semana: cinco noches en cinco lugares (un barrio de Managua, la Calzada de Granada, el malecón, las
+  fiestas de Santo Domingo y la Gritería en León), cada una con su meta de córdobas. Los clientes llegan
+  al mostrador con su pedido en un globito (las piezas del plato en dibujitos: gallo pinto, tajadas,
+  queso frito, yuca, chicharrón, repollo, carne asada) y una barra de paciencia. El pinto, la yuca, el
+  chicharrón y el repollo se sirven al toque; las tajadas, el queso y la carne se ponen en la freidora,
+  el comal o la parrilla, tardan en estar y se queman si se olvidan. Cada noche abre platos nuevos
+  (vigorón en Granada, carne asada en el malecón, La Completa en las fiestas). Servir rápido da
+  propina y rachas; tres clientes que se van enojados cierran la fritanga esa noche. También hay una
+  noche libre sin fin que se va llenando de gente. Cruceta o joystick para elegir la estación (en el
+  escritorio también el ratón o las teclas 1 a 8), A la usa, B o arriba sirve el plato a quien lo
+  pidió, y "Botar" tira el plato. En el teléfono se puede tocar la estación, el plato o al cliente.
+  En la pausa están las recetas. Los récords se guardan aparte (`src/arcade/fritanga-store.ts`).
+  `?juego=fritanga&noche=3` empieza en esa noche, `&jugar` salta la historia, `&libre` la noche libre,
+  `&auto` juega solo, `&dios` nadie se enoja y `&corta` hace las noches de 25 segundos.
+
 El LED de energía de la consola muestra la batería real del teléfono (rojo, naranja, amarillo,
 verde; parpadea suave mientras carga) con la Battery Status API. Safari (iPhone, Mac) y Firefox no
 la tienen: ahí el LED se queda verde.
 
 En cada juego, START pausa y B en la pausa o en su portada vuelve al menú. `?juego=mitosis`,
-`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro` o `?juego=linfocito` en la dirección saltan el menú.
+`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga` o `?juego=linfocito` en la dirección saltan el menú.
 
 ## Cómo jugar
 
