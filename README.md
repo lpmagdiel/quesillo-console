@@ -1,10 +1,10 @@
-# Quesillo Console · 12 juegos
+# Quesillo Console · 13 juegos
 
 Emulación de una consola retro usando el motor de juegos [NacatamalOn](https://github.com/nacatamalcore/nacatamalon).
 
 Quesillo Console ([quesilloconsole.com](https://quesilloconsole.com)): una consola de bolsillo en pixel art
 hecha con el motor [NacatamalOn](https://nacatamalon.com/).
-Al encenderla aparece un menú para elegir entre doce juegos:
+Al encenderla aparece un menú para elegir entre trece juegos:
 
 - **Linfocito T**: eres un linfocito T que recorre el cuerpo humano eliminando virus (todo lo de abajo).
 - **Mitosis**: puzle de bloques que caen, hechos de células. Cada fila completa es tejido que se divide.
@@ -107,6 +107,22 @@ Al encenderla aparece un menú para elegir entre doce juegos:
   `?juego=raya&rival=2&jugar` empieza contra ese rival (0 a 3), `&dos` una partida para dos y
   `&auto=3` hace que la compu juegue también por vos (para probar).
 
+- **Toros Mecánicos**: juego de equilibrio en las fiestas patronales de San Jerónimo, en Masaya, de
+  noche: la iglesia iluminada, la rueda de Chicago girando, los chinamos y el público detrás de la
+  barrera. Don Chilo anuncia con su megáfono y Mayra se monta en El Chúcaro, el toro mecánico de la
+  feria. Cada monta dura 15 segundos y el toro va subiendo de velocidad (de 1 a 10): se mece, se pone
+  loco (remolino), jala de lado (las flechas avisan para dónde) y corcovea (resopla antes y sale un
+  "¡!"). Hay que inclinar a Mayra al revés del toro para que no se caiga: la barra de arriba muestra
+  cuánto se ladea, y si se pasa a lo amarillo-rojo se va resbalando y se gasta su agarre (la barra
+  verde). A la agarra con las dos manos para aguantar un corcoveo, pero gasta fuerza (la línea
+  celeste) y así se inclina menos. Con B sacude el sombrero: puntos dobles, pero el toro la tira más
+  fácil. Tres sombreros (vidas); cada caída es al colchón inflable. En el teléfono se elige entre
+  inclinar el teléfono (el sensor, con el mismo permiso de "Movimiento y orientación" que Nacatamales
+  al Vuelo, y con https) o la cruceta y el joystick. En el escritorio: flechas o el ratón para
+  inclinarla, Espacio para agarrarse, Shift para el sombrero. En la pausa: recalibrar el centro,
+  cambiar el control y la sensibilidad. `?juego=toro&vel=5` empieza en esa velocidad, `&jugar` se
+  salta la portada y la historia, `&auto` monta solo y `&dios` no se cae (para probar).
+
 - **Fritanga Express**: cocina contra el reloj. Doña Tina se torció la muñeca y te deja su fritanga una
   semana: cinco noches en cinco lugares (un barrio de Managua, la Calzada de Granada, el malecón, las
   fiestas de Santo Domingo y la Gritería en León), cada una con su meta de córdobas. Los clientes llegan
@@ -128,7 +144,7 @@ verde; parpadea suave mientras carga) con la Battery Status API. Safari (iPhone,
 la tienen: ahí el LED se queda verde.
 
 En cada juego, START pausa y B en la pausa o en su portada vuelve al menú. `?juego=mitosis`,
-`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=fritanga` o `?juego=linfocito` en la dirección saltan el menú.
+`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga` o `?juego=linfocito` en la dirección saltan el menú.
 
 ## Cómo jugar
 
