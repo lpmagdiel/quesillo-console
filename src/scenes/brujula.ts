@@ -348,6 +348,8 @@ export const Brujula = () => {
     const rosaBoat = createSprite({ texture: tex.chela[0]![0]!, zIndex: 82, visible: false, transform: { scaleX: 1.5, scaleY: 1.5 } });
     const big = createText({ text: '', style: { fontSize: 24 }, anchor: { x: 0.5, y: 0 }, transform: { x: W / 2, y: 16 }, tint: BRU.gold, zIndex: 84 });
     const bigSh = createText({ text: '', style: { fontSize: 24 }, anchor: { x: 0.5, y: 0 }, transform: { x: W / 2 + 2, y: 18 }, tint: BRU.ink, zIndex: 83 });
+    const mid = createText({ text: '', style: { fontSize: 16 }, anchor: { x: 0.5, y: 0 }, transform: { x: W / 2, y: 30 }, tint: BRU.gold, zIndex: 84 });
+    const midSh = createText({ text: '', style: { fontSize: 16 }, anchor: { x: 0.5, y: 0 }, transform: { x: W / 2 + 1, y: 31 }, tint: BRU.ink, zIndex: 83 });
     const sub = createText({ text: '', style: { maxWidth: W - 40, align: 'center' }, anchor: { x: 0.5, y: 0 }, transform: { x: W / 2, y: 44 }, tint: BRU.chart, zIndex: 84, font: 'nacatamalon:thin' });
     const info = createText({ text: '', style: { maxWidth: W - 60, align: 'center' }, anchor: { x: 0.5, y: 0 }, transform: { x: W / 2, y: 120 }, tint: '#ffffff', zIndex: 84, font: 'nacatamalon:thin' });
     const prompt = createText({ text: '', anchor: { x: 0.5, y: 0 }, transform: { x: W / 2, y: H - 18 }, tint: '#c8e8ff', zIndex: 84, font: 'nacatamalon:thin' });
@@ -1442,6 +1444,8 @@ export const Brujula = () => {
         shade.visible = on;
         tint(shade, BRU.navy, title ? 0.55 : state === 'story' || state === 'final' ? 0.86 : calibOn ? 0.75 : 0.8);
         for (const s of [big, bigSh, sub, info, prompt]) s.visible = on;
+        mid.visible = midSh.visible = on && (paused || over || clear);
+        if (paused || over || clear) big.visible = bigSh.visible = false;
         rosa.visible = title || calibOn || state === 'permiso';
         rosaBoat.visible = title;
         const storyOn = state === 'story' || state === 'final';
@@ -1510,9 +1514,10 @@ export const Brujula = () => {
                 prompt.text = (storyPage + 1) + '/' + story.length + '   ·   A: seguir   ·   Start: saltar';
             }
         } else if (paused) {
-            big.text = bigSh.text = 'Pausa';
-            big.transform.y = bigSh.transform.y = 20;
-            tint(big, BRU.gold);
+            mid.text = midSh.text = 'Pausa';
+            mid.transform.y = 24;
+            midSh.transform.y = 25;
+            tint(mid, BRU.gold);
             sub.text = libre ? 'Mar libre · ronda ' + ronda : 'Isla ' + etapa + ' · ' + isla.nombre;
             sub.transform.y = 48;
             info.text = enBrujula() ? 'Brújula: ' + Math.round(brujula.rumbo) + '°' + (brujula.absoluto ? ' (norte real)' : '') : '';
@@ -1549,18 +1554,20 @@ export const Brujula = () => {
             info.transform.y = H - 52;
             prompt.text = 'A: listo, ¡zarpar!';
         } else if (over) {
-            big.text = bigSh.text = overReason;
-            big.transform.y = bigSh.transform.y = 40;
-            tint(big, BRU.coral);
+            mid.text = midSh.text = overReason;
+            mid.transform.y = 44;
+            midSh.transform.y = 45;
+            tint(mid, BRU.coral);
             sub.text = libre ? 'Llegaste a la ronda ' + ronda + '   ·   Puntos: ' + puntos : 'Isla ' + etapa + ' · ' + isla.nombre + '   ·   Cofres: ' + found + '/' + nCofres;
             sub.transform.y = 76;
             info.text = 'Récord: ' + st.record;
             info.transform.y = 100;
             prompt.text = 'A: intentar otra vez  ·  B: al título';
         } else if (clear) {
-            big.text = bigSh.text = libre ? '¡Ronda ' + ronda + '!' : etapa === 5 ? '¡La campana!' : '¡Isla superada!';
-            big.transform.y = bigSh.transform.y = 20;
-            tint(big, BRU.mint);
+            mid.text = midSh.text = libre ? '¡Ronda ' + ronda + ' superada!' : etapa === 5 ? '¡El cofre del corsario!' : '¡Isla superada!';
+            mid.transform.y = 24;
+            midSh.transform.y = 25;
+            tint(mid, BRU.mint);
             const shown = Math.min(tally.length, Math.floor((stateT - 0.8) / 0.35) + 1);
             sub.text = tally.slice(0, shown).join('\n');
             sub.transform.y = 58;
