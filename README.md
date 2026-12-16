@@ -1,10 +1,10 @@
-# Quesillo Console · 17 juegos
+# Quesillo Console · 18 juegos
 
 Emulación de una consola retro usando el motor de juegos [NacatamalOn](https://github.com/nacatamalcore/nacatamalon).
 
 Quesillo Console ([quesilloconsole.com](https://quesilloconsole.com)): una consola de bolsillo en pixel art
 hecha con el motor [NacatamalOn](https://nacatamalon.com/).
-Al encenderla aparece un menú para elegir entre diecisiete juegos:
+Al encenderla aparece un menú para elegir entre dieciocho juegos:
 
 - **Linfocito T**: eres un linfocito T que recorre el cuerpo humano eliminando virus (todo lo de abajo).
 - **Mitosis**: puzle de bloques que caen, hechos de células. Cada fila completa es tejido que se divide.
@@ -199,13 +199,31 @@ Al encenderla aparece un menú para elegir entre diecisiete juegos:
   (`src/arcade/cadejo-store.ts`). `?juego=cadejo&jugar` salta la historia, `&zona=0..3` empieza en
   ese lugar, `&auto` corre solo, `&dios` no se cae, `&calidad=0..6` fija la calidad, `&perf` muestra
   los tiempos, `&cerca` deja al Cadejo Negro pegado y `&mudo` sin sonido.
+- **Agitá la Chicha**: juego de ritmo y reflejos en un Jueves de Verbena del mercado viejo de
+  Masaya. A Doña Cande se le quemó la licuadora y su nieta Yari tiene que mezclar cada bebida
+  agitando el pichel, al son que Don Eusebio toca en su marimba de arco. Unos anillos se cierran
+  sobre el pichel en las notas de la marimba: cuando llegan, se agita el teléfono (o se aprieta un
+  botón) con la fuerza que dice su color: verde suave, amarillo medio, rosado fuerte. Pasarse de
+  fuerza riega la chicha; quedarse corto la deja floja. El anillo morado es un redoble (agitar sin
+  parar hasta que se cierre la vuelta) y el cuadro celeste pide quedarse quieta para que se asiente.
+  Cinco tandas (chicha de maíz, pinolillo, cacao, fresco de pitahaya y semilla de jícaro), cada una
+  un son nuevo y más rápido, más la Verbena sin fin al terminar la historia. La sacudida se mide con
+  el acelerómetro (`DeviceMotionEvent`, `src/arcade/sacudida.ts`; en el iPhone pide permiso con el
+  primer toque y hace falta https) y se puede calibrar con "Medir mi sacudida"; sin sensor, B es
+  suave, A medio y A+B juntos (o arriba) fuerte; en el teclado Shift, Espacio y flecha arriba. Los
+  sones se componen en código para marimba en 3/4, con la melodía en terceras, bajo y guitarra
+  (`src/arcade/chicha-music.ts`), con el sintetizador SNES del motor, y cada sacudida cae en una nota
+  que se oye; los golpes se juzgan contra el reloj del audio (`song.positionAt`). Los récords se
+  guardan aparte (`src/arcade/chicha-store.ts`). `?juego=chicha&jugar` empieza directo con botones,
+  `&tanda=1..5` elige la tanda, `&auto` juega solo, `&dios` no pierde clientela, `&sinfin` abre la
+  verbena sin fin y `&sensor` muestra la barra de fuerza.
 
 El LED de energía de la consola muestra la batería real del teléfono (rojo, naranja, amarillo,
 verde; parpadea suave mientras carga) con la Battery Status API. Safari (iPhone, Mac) y Firefox no
 la tienen: ahí el LED se queda verde.
 
 En cada juego, START pausa y B en la pausa o en su portada vuelve al menú. `?juego=mitosis`,
-`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga`, `?juego=ascensor`, `?juego=correo`, `?juego=eco`, `?juego=cadejo` o `?juego=linfocito` en la dirección saltan el menú.
+`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga`, `?juego=ascensor`, `?juego=correo`, `?juego=eco`, `?juego=cadejo`, `?juego=chicha` o `?juego=linfocito` en la dirección saltan el menú.
 
 ## Cómo jugar
 
