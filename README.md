@@ -1,10 +1,10 @@
-# Quesillo Console · 17 juegos
+# Quesillo Console · 18 juegos
 
 Emulación de una consola retro usando el motor de juegos [NacatamalOn](https://github.com/nacatamalcore/nacatamalon).
 
 Quesillo Console ([quesilloconsole.com](https://quesilloconsole.com)): una consola de bolsillo en pixel art
 hecha con el motor [NacatamalOn](https://nacatamalon.com/).
-Al encenderla aparece un menú para elegir entre diecisiete juegos:
+Al encenderla aparece un menú para elegir entre dieciocho juegos:
 
 - **Linfocito T**: eres un linfocito T que recorre el cuerpo humano eliminando virus (todo lo de abajo).
 - **Mitosis**: puzle de bloques que caen, hechos de células. Cada fila completa es tejido que se divide.
@@ -200,12 +200,27 @@ Al encenderla aparece un menú para elegir entre diecisiete juegos:
   ese lugar, `&auto` corre solo, `&dios` no se cae, `&calidad=0..6` fija la calidad, `&perf` muestra
   los tiempos, `&cerca` deja al Cadejo Negro pegado y `&mudo` sin sonido.
 
+- **Laberinto de Lava**: un laberinto de canicas que se juega inclinando el teléfono. El Masaya tosió
+  y se le regaron a Doña Tina, la vulcanóloga del parque, los olivinos del museo por toda la ladera.
+  Obsi, una bolita de obsidiana, rueda a traerlos por doce laberintos en tres lugares (Las Laderas al
+  atardecer, los Tubos de Lava y el Cráter Santiago). Los hoyos no tienen fondo y jalan si pasás
+  cerca, la lava derrite a Obsi, las grietas se abren y se cierran, las fumarolas soplan vapor que
+  empuja, las rampas empujan para un lado y la ceniza frena. Cada laberinto da hasta tres estrellas:
+  llegar a la salida, juntar todos los olivinos y no perder a Obsi; se guardan el mejor tiempo y las
+  estrellas, y cada laberinto abre el siguiente. En el teléfono se elige al empezar entre inclinarlo
+  (pide el permiso del sensor en el iPhone y se fija el centro como lo vas a sostener) o la cruceta;
+  en la computadora, las flechas. A o B frenan. Pixel art y luces neón sobre fondo oscuro. Los
+  récords se guardan aparte (`src/arcade/lava-icon.ts`) y los laberintos están dibujados como texto
+  en `src/arcade/lava-levels.ts` (`pnpm check:lava` revisa que la salida y cada olivino se puedan
+  alcanzar). `?juego=lava&lab=5` empieza en ese laberinto, `&jugar` salta la historia, `&auto` juega
+  solo, `&dios` no se muere y `&todo` abre todos los laberintos.
+
 El LED de energía de la consola muestra la batería real del teléfono (rojo, naranja, amarillo,
 verde; parpadea suave mientras carga) con la Battery Status API. Safari (iPhone, Mac) y Firefox no
 la tienen: ahí el LED se queda verde.
 
 En cada juego, START pausa y B en la pausa o en su portada vuelve al menú. `?juego=mitosis`,
-`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga`, `?juego=ascensor`, `?juego=correo`, `?juego=eco`, `?juego=cadejo` o `?juego=linfocito` en la dirección saltan el menú.
+`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga`, `?juego=ascensor`, `?juego=correo`, `?juego=eco`, `?juego=cadejo`, `?juego=lava` o `?juego=linfocito` en la dirección saltan el menú.
 
 ## Cómo jugar
 

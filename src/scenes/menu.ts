@@ -24,6 +24,7 @@ import { drawEcoIcon } from '../arcade/eco-icon';
 import { ecoStore } from '../arcade/eco-store';
 import { drawCadejoIcon } from '../arcade/cadejo-icon';
 import { cadejoStore } from '../arcade/cadejo-store';
+import { drawLavaIcon, lavaStore, totalStars } from '../arcade/lava-icon';
 import { useArcadeInput } from '../arcade/input';
 import { arcadeStore, menuChoice } from '../arcade/store';
 import { memoryStore } from '../store';
@@ -62,6 +63,7 @@ const GAMES = [
     { scene: 'Correo', name: 'Correo Fantasma', blurb: 'Repartí cartas a los fantasmas y descubrí qué pasó', color: '#7fe3d4' },
     { scene: 'Eco', name: 'Eco', blurb: 'Soplá el caracol para ver, sin que te oigan', color: '#5ff2ff' },
     { scene: 'Cadejo', name: 'Noche de Cadejos', blurb: 'Corré del Cadejo Negro hasta que amanezca (3D)', color: '#ff5a3c' },
+    { scene: 'Lava', name: 'Laberinto de Lava', blurb: 'Inclina el teléfono y rueda a Obsi por el Masaya', color: '#5dffa0' },
 ] as const;
 
 export const Menu = () => {
@@ -100,6 +102,7 @@ export const Menu = () => {
         { texture: createPixelTexture(drawCorreoIcon(), { key: 'menu-correo' }), scale: 0.95 },
         { texture: createPixelTexture(drawEcoIcon(), { key: 'menu-eco' }), scale: 1 },
         { texture: createPixelTexture(drawCadejoIcon(), { key: 'menu-cadejo' }), scale: 1 },
+        { texture: createPixelTexture(drawLavaIcon(), { key: 'menu-lava' }), scale: 0.95 },
     ];
     // a carousel: one game at a time in the middle, its neighbours peeking in at the sides
     const CW = 132;
@@ -163,7 +166,9 @@ export const Menu = () => {
                                             ? 'Cartas: ' + correoStore.state.cartas + '/9   ·   Noches: ' + correoStore.state.noches + '/4' + (correoStore.state.noches >= 4 ? '   ·   ¡Misterio resuelto!' : '')
                                             : sel === 15
                                               ? 'Récord: ' + (ecoStore.state.record || '-') + '   ·   Cuevas: ' + ecoStore.state.cuevas + '/5'
-                                              : 'Récord: ' + (cadejoStore.state.record || '-') + '   ·   Más lejos: ' + (cadejoStore.state.metros ? cadejoStore.state.metros + ' m' : '-') + '   ·   Noches: ' + cadejoStore.state.noches;
+                                              : sel === 16
+                                                ? 'Récord: ' + (cadejoStore.state.record || '-') + '   ·   Más lejos: ' + (cadejoStore.state.metros ? cadejoStore.state.metros + ' m' : '-') + '   ·   Noches: ' + cadejoStore.state.noches
+                                                : 'Estrellas: ' + totalStars() + '/36   ·   Laberintos: ' + Math.min(12, lavaStore.state.abiertos) + '/12';
         dots.forEach((d, i) => (d.tint = getColor(i === sel ? GAMES[sel]!.color : '#4a4460')));
     };
     show();
