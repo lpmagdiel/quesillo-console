@@ -266,12 +266,33 @@ Al encenderla aparece un menú para elegir entre dieciocho juegos:
   alcanzar). `?juego=lava&lab=5` empieza en ese laberinto, `&jugar` salta la historia, `&auto` juega
   solo, `&dios` no se muere y `&todo` abre todos los laberintos.
 
+- **Brújula del Corsario**: una búsqueda de tesoros en el lago Cocibolca, con el mapa visto desde
+  arriba como una carta náutica en pixeles. Hace trescientos años los piratas saquearon Granada y se
+  llevaron la campana de oro de la iglesia; un corsario granadino se la quitó y la escondió en cofres
+  entre las islas. Chela encuentra su brújula en el baúl del Abuelo Moncho y sale en su panga de vela,
+  con las pangas del Capitán Garrobo detrás del mismo oro. En el teléfono el timón es la brújula:
+  girás sobre vos mismo con el teléfono en la mano y la panga gira con vos (sirve plano o de pie,
+  porque el rumbo sale de la orientación completa del teléfono, `src/arcade/brujula-sensor.ts`). Al
+  empezar se elige el norte del mapa: hacia donde mirás, o el norte real. En iPhone se pide el permiso
+  de "Movimiento y orientación" con un toque, y todo necesita https; sin brújula se juega con la
+  cruceta, el joystick o tocando la pantalla hacia donde querés ir. A llena la vela (más rápido), B
+  dispara el cañoncito (marea las pangas, espanta los tiburones). La flecha dorada apunta al cofre más
+  cercano y tiembla si está lejos; pasá encima y Chela se tira a bucear. Con todos los cofres, volvé
+  al muelle antes de que se ponga el sol. Cinco islas generadas desde una semilla: Las Isletas,
+  Zapatera (pangas), Ometepe con sus dos volcanes (tiburones del lago), la tormenta de noche (solo ves
+  lo que alumbra el farol, viento y remolinos) y Solentiname, con el galeón de Garrobo (tres
+  cañonazos lo hunden). Más "Mar libre", rondas sin fin. La niebla de lo no explorado se va abriendo
+  en el mapa y en la carta de la esquina. Los récords se guardan aparte
+  (`src/arcade/brujula-store.ts`). `?juego=brujula&etapa=3` empieza en esa isla, `&jugar` salta la
+  historia, `&libre` el mar libre, `&auto` navega solo, `&dios` sin daño y `&brujula` usa la brújula
+  en una compu (para probar con eventos `deviceorientation`).
+
 El LED de energía de la consola muestra la batería real del teléfono (rojo, naranja, amarillo,
 verde; parpadea suave mientras carga) con la Battery Status API. Safari (iPhone, Mac) y Firefox no
 la tienen: ahí el LED se queda verde.
 
 En cada juego, START pausa y B en la pausa o en su portada vuelve al menú. `?juego=mitosis`,
-`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga`, `?juego=ascensor`, `?juego=correo`, `?juego=eco`, `?juego=cadejo`, `?juego=bloques`, `?juego=soplo`, `?juego=lava`, `?juego=chicha` o `?juego=linfocito` en la dirección saltan el menú.
+`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga`, `?juego=ascensor`, `?juego=correo`, `?juego=eco`, `?juego=cadejo`, `?juego=bloques`, `?juego=soplo`, `?juego=lava`, `?juego=chicha`, `?juego=brujula` o `?juego=linfocito` en la dirección saltan el menú.
 
 ## Cómo jugar
 

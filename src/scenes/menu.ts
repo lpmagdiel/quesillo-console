@@ -31,6 +31,8 @@ import { soploStore } from '../arcade/soplo-store';
 import { drawLavaIcon, lavaStore, totalStars } from '../arcade/lava-icon';
 import { drawChichaIcon } from '../arcade/chicha-icon';
 import { chichaStore } from '../arcade/chicha-store';
+import { drawBrujulaIcon } from '../arcade/brujula-icon';
+import { brujulaStore } from '../arcade/brujula-store';
 import { useArcadeInput } from '../arcade/input';
 import { arcadeStore, menuChoice } from '../arcade/store';
 import { memoryStore } from '../store';
@@ -73,6 +75,7 @@ const GAMES = [
     { scene: 'Soplo', name: 'Sopla el Barrilete', blurb: 'Soplá al micrófono y subí el barrilete en la feria', color: '#ff5fa2' },
     { scene: 'Lava', name: 'Laberinto de Lava', blurb: 'Inclina el teléfono y rueda a Obsi por el Masaya', color: '#5dffa0' },
     { scene: 'Chicha', name: 'Agitá la Chicha', blurb: 'Agitá el teléfono al son de la marimba', color: '#ff8fd0' },
+    { scene: 'Brujula', name: 'Brújula del Corsario', blurb: 'Girá con el teléfono y buscá cofres en el lago', color: '#38d9a9' },
 ] as const;
 
 export const Menu = () => {
@@ -115,6 +118,7 @@ export const Menu = () => {
         { texture: createPixelTexture(drawSoploIcon(), { key: 'menu-soplo' }), scale: 1 },
         { texture: createPixelTexture(drawLavaIcon(), { key: 'menu-lava' }), scale: 0.95 },
         { texture: createPixelTexture(drawChichaIcon(), { key: 'menu-chicha' }), scale: 1 },
+        { texture: createPixelTexture(drawBrujulaIcon(), { key: 'menu-brujula' }), scale: 0.95 },
     ];
     // a carousel: one game at a time in the middle, its neighbours peeking in at the sides
     const CW = 132;
@@ -185,6 +189,7 @@ export const Menu = () => {
                                                 : 'Récord: ' + (bloquesStore.state.record ? 'C$ ' + bloquesStore.state.record : '-') + '   ·   Pedidos: ' + (bloquesStore.state.pedidos || '-');
                                                 : 'Estrellas: ' + totalStars() + '/36   ·   Laberintos: ' + Math.min(12, lavaStore.state.abiertos) + '/12';
                                                 : 'Récord: ' + (chichaStore.state.record || '-') + '   ·   Tandas: ' + chichaStore.state.tandas + '/5' + (chichaStore.state.sinFin ? '   ·   Sin fin: ' + chichaStore.state.sinFin : '');
+                                                : 'Récord: ' + (brujulaStore.state.record || '-') + '   ·   Islas: ' + brujulaStore.state.etapas + '/5' + (brujulaStore.state.etapas >= 5 ? '   ·   ¡Campana encontrada!' : '');
         dots.forEach((d, i) => (d.tint = getColor(i === sel ? GAMES[sel]!.color : '#4a4460')));
     };
     show();
