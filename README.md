@@ -1,10 +1,10 @@
-# Quesillo Console · 22 juegos
+# Quesillo Console · 23 juegos
 
 Emulación de una consola retro usando el motor de juegos [NacatamalOn](https://github.com/nacatamalcore/nacatamalon).
 
 Quesillo Console ([quesilloconsole.com](https://quesilloconsole.com)): una consola de bolsillo en pixel art
 hecha con el motor [NacatamalOn](https://nacatamalon.com/).
-Al encenderla aparece un menú para elegir entre veintidós juegos:
+Al encenderla aparece un menú para elegir entre veintitrés juegos:
 
 - **Linfocito T**: eres un linfocito T que recorre el cuerpo humano eliminando virus (todo lo de abajo).
 - **Mitosis**: puzle de bloques que caen, hechos de células. Cada fila completa es tejido que se divide.
@@ -285,13 +285,33 @@ Al encenderla aparece un menú para elegir entre veintidós juegos:
   (`src/arcade/brujula-store.ts`). `?juego=brujula&etapa=3` empieza en esa isla, `&jugar` salta la
   historia, `&libre` el mar libre, `&auto` navega solo, `&dios` sin daño y `&brujula` usa la brújula
   en una compu (para probar con eventos `deviceorientation`).
+- **Copa Tuani**: carreras de karts en 3D por Nicaragua. En las fiestas patronales se corre por primera
+  vez la Copa Tuani, y el premio es un quesillo gigante. Seis pilotos (Mincho el de los raspados, Doña
+  Leti la de la fritanga, Chayo la taxista, el Profe Fermín, Tito el mecánico y La Gigantona), cada uno
+  con su velocidad, arranque y manejo, y cuatro pistas de tres vueltas: la Bahía de San Juan del Sur
+  (playa, palmeras y lanchas), las Calles de Granada (adoquines, casas de colores, coches de caballo,
+  al atardecer), el Cafetal de Matagalpa (tierra roja, lomas y neblina) y el Cráter del Masaya de noche
+  (basalto con grietas de lava). El kart acelera solo: cruceta o joystick para girar, abajo frena,
+  B mantenido en una curva derrapa y carga un turbo (chispas azules, luego anaranjadas: soltá B para
+  salir disparado), A usa el poder. Las piñatas colgadas sobre la pista dan poderes según tu lugar:
+  Chile turbo, Jocotazo (uno o tres, rebotan en las paredes; con abajo se tiran hacia atrás), Cohete
+  (busca al kart de adelante) y Aceite de fritanga (charco que hace girar al que lo pisa). Flechas de
+  turbo en el piso. Los rivales manejan solos: siguen su línea, derrapan, buscan piñatas, esquivan el
+  aceite y usan sus poderes. La Copa suma puntos en las cuatro pistas (10, 8, 6, 4, 2, 1) y termina en
+  el podio; también hay Carrera libre y tres velocidades (Tranquilo, Rápido y Tuani). La música es una
+  marimba en terceras sobre bajo de cumbia, en la tonalidad y el tempo de cada pista, más rápida en la
+  última vuelta. Calidad automática como Noche de Cadejos. Las pistas se revisan con
+  `npm run check:tuani`. Los récords se guardan aparte (`src/arcade/tuani-store.ts`).
+  `?juego=tuani&jugar` empieza una carrera, `&pista=0..3`, `&piloto=0..5`, `&cc=0..2`, `&auto`
+  maneja solo, `&vueltas=N`, `&dios` sin golpes, `&calidad=0..7`, `&perf`, `&mudo`, `&resultado`
+  (directo a los resultados) y `&podio`.
 
 El LED de energía de la consola muestra la batería real del teléfono (rojo, naranja, amarillo,
 verde; parpadea suave mientras carga) con la Battery Status API. Safari (iPhone, Mac) y Firefox no
 la tienen: ahí el LED se queda verde.
 
 En cada juego, START pausa y B en la pausa o en su portada vuelve al menú. `?juego=mitosis`,
-`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga`, `?juego=ascensor`, `?juego=correo`, `?juego=eco`, `?juego=cadejo`, `?juego=bloques`, `?juego=soplo`, `?juego=lava`, `?juego=chicha`, `?juego=brujula` o `?juego=linfocito` en la dirección saltan el menú.
+`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga`, `?juego=ascensor`, `?juego=correo`, `?juego=eco`, `?juego=cadejo`, `?juego=bloques`, `?juego=soplo`, `?juego=lava`, `?juego=chicha`, `?juego=brujula`, `?juego=tuani` o `?juego=linfocito` en la dirección saltan el menú.
 
 ## Cómo jugar
 
