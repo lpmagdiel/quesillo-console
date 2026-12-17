@@ -186,10 +186,13 @@ export const Menu = () => {
                                               ? 'Récord: ' + (ecoStore.state.record || '-') + '   ·   Cuevas: ' + ecoStore.state.cuevas + '/5'
                                               : sel === 16
                                                 ? 'Récord: ' + (cadejoStore.state.record || '-') + '   ·   Más lejos: ' + (cadejoStore.state.metros ? cadejoStore.state.metros + ' m' : '-') + '   ·   Noches: ' + cadejoStore.state.noches
-                                                : 'Récord: ' + (bloquesStore.state.record ? 'C$ ' + bloquesStore.state.record : '-') + '   ·   Pedidos: ' + (bloquesStore.state.pedidos || '-');
-                                                : 'Estrellas: ' + totalStars() + '/36   ·   Laberintos: ' + Math.min(12, lavaStore.state.abiertos) + '/12';
-                                                : 'Récord: ' + (chichaStore.state.record || '-') + '   ·   Tandas: ' + chichaStore.state.tandas + '/5' + (chichaStore.state.sinFin ? '   ·   Sin fin: ' + chichaStore.state.sinFin : '');
-                                                : 'Récord: ' + (brujulaStore.state.record || '-') + '   ·   Islas: ' + brujulaStore.state.etapas + '/5' + (brujulaStore.state.etapas >= 5 ? '   ·   ¡Campana encontrada!' : '');
+                                                : GAMES[sel]!.scene === 'Bloques'
+                                                  ? 'Récord: ' + (bloquesStore.state.record ? 'C$ ' + bloquesStore.state.record : '-') + '   ·   Pedidos: ' + (bloquesStore.state.pedidos || '-')
+                                                  : GAMES[sel]!.scene === 'Lava'
+                                                    ? 'Estrellas: ' + totalStars() + '/36   ·   Laberintos: ' + Math.min(12, lavaStore.state.abiertos) + '/12'
+                                                    : GAMES[sel]!.scene === 'Chicha'
+                                                      ? 'Récord: ' + (chichaStore.state.record || '-') + '   ·   Tandas: ' + chichaStore.state.tandas + '/5' + (chichaStore.state.sinFin ? '   ·   Sin fin: ' + chichaStore.state.sinFin : '')
+                                                      : 'Récord: ' + (brujulaStore.state.record || '-') + '   ·   Islas: ' + brujulaStore.state.etapas + '/5' + (brujulaStore.state.etapas >= 5 ? '   ·   ¡Campana encontrada!' : '');
         dots.forEach((d, i) => (d.tint = getColor(i === sel ? GAMES[sel]!.color : '#4a4460')));
     };
     show();
