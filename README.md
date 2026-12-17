@@ -1,10 +1,10 @@
-# Quesillo Console · 17 juegos
+# Quesillo Console · 18 juegos
 
 Emulación de una consola retro usando el motor de juegos [NacatamalOn](https://github.com/nacatamalcore/nacatamalon).
 
 Quesillo Console ([quesilloconsole.com](https://quesilloconsole.com)): una consola de bolsillo en pixel art
 hecha con el motor [NacatamalOn](https://nacatamalon.com/).
-Al encenderla aparece un menú para elegir entre diecisiete juegos:
+Al encenderla aparece un menú para elegir entre dieciocho juegos:
 
 - **Linfocito T**: eres un linfocito T que recorre el cuerpo humano eliminando virus (todo lo de abajo).
 - **Mitosis**: puzle de bloques que caen, hechos de células. Cada fila completa es tejido que se divide.
@@ -200,12 +200,27 @@ Al encenderla aparece un menú para elegir entre diecisiete juegos:
   ese lugar, `&auto` corre solo, `&dios` no se cae, `&calidad=0..6` fija la calidad, `&perf` muestra
   los tiempos, `&cerca` deja al Cadejo Negro pegado y `&mudo` sin sonido.
 
+- **Bloques del Mercado**: puzle de piezas que caen, en el Mercado Oriental de Managua, con colores
+  pastel. Doña Chepa tiene el tramo "Abarrotes La Bendición" y su sobrino Juanchi acomoda la
+  mercadería que baja por la tolva del camión: sacos de frijoles, arroz y maíz, cajas de tomates y
+  plátanos y mallas de cebollas, en piezas propias de dos, tres y cuatro bultos (dúo, tarima, codo,
+  caja, carretón, gancho, garfio y escalón). Cada fila llena se va volando en la carretilla. Los
+  clientes (Doña Tencha, Don Beto, la Niña Rosa...) piden cierta cantidad de un producto: hay que
+  despachar filas que lo lleven antes de que se les acabe la paciencia; si se van tres enojados, o si
+  se llena el tramo, se cierra. Cada 8 filas pasa un día de la semana (la luz va de la mañana a la
+  noche con foquitos) y las piezas caen más rápido. En el teléfono se inclina para correr la pieza
+  (mismo sensor que Nacatamales al Vuelo), se toca la pantalla para girarla y se desliza hacia abajo
+  para soltarla; también con la cruceta o arrastrando el dedo. A gira, B o ↑ la suelta, ↓ acelera.
+  En el escritorio: flechas, Espacio y ↑ o Shift. Los récords se guardan aparte
+  (`src/arcade/bloques-store.ts`). `?juego=bloques&jugar` salta la portada y la historia, `&dia=N`
+  empieza en ese día, `&auto` juega solo, `&dios` no pierde y `&lleno=N` empieza con N filas llenas.
+
 El LED de energía de la consola muestra la batería real del teléfono (rojo, naranja, amarillo,
 verde; parpadea suave mientras carga) con la Battery Status API. Safari (iPhone, Mac) y Firefox no
 la tienen: ahí el LED se queda verde.
 
 En cada juego, START pausa y B en la pausa o en su portada vuelve al menú. `?juego=mitosis`,
-`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga`, `?juego=ascensor`, `?juego=correo`, `?juego=eco`, `?juego=cadejo` o `?juego=linfocito` en la dirección saltan el menú.
+`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga`, `?juego=ascensor`, `?juego=correo`, `?juego=eco`, `?juego=cadejo`, `?juego=bloques` o `?juego=linfocito` en la dirección saltan el menú.
 
 ## Cómo jugar
 
