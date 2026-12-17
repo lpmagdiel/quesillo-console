@@ -28,6 +28,7 @@ import { drawBloquesIcon } from '../arcade/bloques-art';
 import { bloquesStore } from '../arcade/bloques-store';
 import { drawSoploIcon } from '../arcade/soplo-icon';
 import { soploStore } from '../arcade/soplo-store';
+import { drawLavaIcon, lavaStore, totalStars } from '../arcade/lava-icon';
 import { useArcadeInput } from '../arcade/input';
 import { arcadeStore, menuChoice } from '../arcade/store';
 import { memoryStore } from '../store';
@@ -68,6 +69,7 @@ const GAMES = [
     { scene: 'Cadejo', name: 'Noche de Cadejos', blurb: 'Corré del Cadejo Negro hasta que amanezca (3D)', color: '#ff5a3c' },
     { scene: 'Bloques', name: 'Bloques del Mercado', blurb: 'Acomodá sacos y cajas y despachá los pedidos', color: '#ffb4a2' },
     { scene: 'Soplo', name: 'Sopla el Barrilete', blurb: 'Soplá al micrófono y subí el barrilete en la feria', color: '#ff5fa2' },
+    { scene: 'Lava', name: 'Laberinto de Lava', blurb: 'Inclina el teléfono y rueda a Obsi por el Masaya', color: '#5dffa0' },
 ] as const;
 
 export const Menu = () => {
@@ -108,6 +110,7 @@ export const Menu = () => {
         { texture: createPixelTexture(drawCadejoIcon(), { key: 'menu-cadejo' }), scale: 1 },
         { texture: createPixelTexture(drawBloquesIcon(), { key: 'menu-bloques' }), scale: 0.9 },
         { texture: createPixelTexture(drawSoploIcon(), { key: 'menu-soplo' }), scale: 1 },
+        { texture: createPixelTexture(drawLavaIcon(), { key: 'menu-lava' }), scale: 0.95 },
     ];
     // a carousel: one game at a time in the middle, its neighbours peeking in at the sides
     const CW = 132;
@@ -176,6 +179,7 @@ export const Menu = () => {
                                               : sel === 16
                                                 ? 'Récord: ' + (cadejoStore.state.record || '-') + '   ·   Más lejos: ' + (cadejoStore.state.metros ? cadejoStore.state.metros + ' m' : '-') + '   ·   Noches: ' + cadejoStore.state.noches
                                                 : 'Récord: ' + (bloquesStore.state.record ? 'C$ ' + bloquesStore.state.record : '-') + '   ·   Pedidos: ' + (bloquesStore.state.pedidos || '-');
+                                                : 'Estrellas: ' + totalStars() + '/36   ·   Laberintos: ' + Math.min(12, lavaStore.state.abiertos) + '/12';
         dots.forEach((d, i) => (d.tint = getColor(i === sel ? GAMES[sel]!.color : '#4a4460')));
     };
     show();

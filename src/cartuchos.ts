@@ -37,6 +37,7 @@ export const CARTUCHOS = {
     cadejo: { escenas: ['Cadejo'], cargar: () => import('./cartuchos/cadejo') },
     bloques: { escenas: ['Bloques'], cargar: () => import('./cartuchos/bloques') },
     soplo: { escenas: ['Soplo'], cargar: () => import('./cartuchos/soplo') },
+    lava: { escenas: ['Lava'], cargar: () => import('./cartuchos/lava') },
 } satisfies Record<string, TCartucho>;
 
 export type TCartuchoId = keyof typeof CARTUCHOS;

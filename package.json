@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "check:maps": "node --experimental-strip-types scripts/check-maps.ts"
+    "check:maps": "node --experimental-strip-types scripts/check-maps.ts",
+    "check:lava": "node --experimental-strip-types scripts/check-lava.ts"
   },
   "dependencies": {
     "nacatamalon": "^0.8.9"
