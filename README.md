@@ -214,13 +214,32 @@ Al encenderla aparece un menú para elegir entre dieciocho juegos:
   En el escritorio: flechas, Espacio y ↑ o Shift. Los récords se guardan aparte
   (`src/arcade/bloques-store.ts`). `?juego=bloques&jugar` salta la portada y la historia, `&dia=N`
   empieza en ese día, `&auto` juega solo, `&dios` no pierde y `&lleno=N` empieza con N filas llenas.
+- **Sopla el Barrilete**: un planeador de arcade que se juega soplando al micrófono. Es el Festival de
+  Barriletes de San Juan del Sur y el viento se calmó: Nayeli mantiene en el aire a El Colibrí, el
+  barrilete de carrizo y papel de china que le hizo su abuelo, Don Isidro, soplándole. Entre más
+  fuerte soplás, más sube; si dejás de soplar, baja (la rayita de la barra de "aire" es donde se queda
+  quieto). Hay que juntar cintas para la cola (cada cuatro cintas vale más cada una) y no chocar con
+  nada. Cuatro tardes: la playa (palmeras y gaviotas), el pueblo (los postes y cables de la luz y los
+  zopilotes), la loma del Cristo (ráfagas que suben o bajan, marcadas con flechas, y nubes negras que
+  soplan para abajo) y la noche de la feria (cohetes que salen donde parpadea la marca roja, con la
+  rueda de Chicago atrás). Cada golpe rompe un remiendo (tres) y arranca cintas de la cola; los
+  remiendos que flotan reponen uno. Al final de cada tarde hay estrellas según las cintas juntadas, y
+  también hay un vuelo libre sin fin que pasa por los cuatro lugares cada vez más rápido. El micrófono
+  se escucha con la Web Audio API (no se graba nada): se pide permiso al tocar A, se prueba el soplido
+  con una barra y se elige la sensibilidad. Si no hay permiso, no hay micrófono o la página no es https
+  (el micrófono, como el sensor, solo funciona con https o en localhost), se juega igual manteniendo A
+  apretado, tocando la pantalla o con el clic; en la pausa se puede apagar o volver a probar. En el
+  iPhone, mientras el micrófono está abierto el sonido del juego puede salir un poco más bajito, y se
+  cierra al salir del juego. Los récords se guardan aparte (`src/arcade/soplo-store.ts`).
+  `?juego=soplo&tarde=3` empieza en esa tarde, `&jugar` salta la portada y la historia, `&libre` el
+  vuelo libre, `&auto` vuela solo (sin micrófono), `&dios` no se rompe y `&mudo` sin música.
 
 El LED de energía de la consola muestra la batería real del teléfono (rojo, naranja, amarillo,
 verde; parpadea suave mientras carga) con la Battery Status API. Safari (iPhone, Mac) y Firefox no
 la tienen: ahí el LED se queda verde.
 
 En cada juego, START pausa y B en la pausa o en su portada vuelve al menú. `?juego=mitosis`,
-`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga`, `?juego=ascensor`, `?juego=correo`, `?juego=eco`, `?juego=cadejo`, `?juego=bloques` o `?juego=linfocito` en la dirección saltan el menú.
+`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga`, `?juego=ascensor`, `?juego=correo`, `?juego=eco`, `?juego=cadejo`, `?juego=bloques`, `?juego=soplo` o `?juego=linfocito` en la dirección saltan el menú.
 
 ## Cómo jugar
 

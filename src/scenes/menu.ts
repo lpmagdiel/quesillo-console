@@ -26,6 +26,8 @@ import { drawCadejoIcon } from '../arcade/cadejo-icon';
 import { cadejoStore } from '../arcade/cadejo-store';
 import { drawBloquesIcon } from '../arcade/bloques-art';
 import { bloquesStore } from '../arcade/bloques-store';
+import { drawSoploIcon } from '../arcade/soplo-icon';
+import { soploStore } from '../arcade/soplo-store';
 import { useArcadeInput } from '../arcade/input';
 import { arcadeStore, menuChoice } from '../arcade/store';
 import { memoryStore } from '../store';
@@ -65,6 +67,7 @@ const GAMES = [
     { scene: 'Eco', name: 'Eco', blurb: 'Soplá el caracol para ver, sin que te oigan', color: '#5ff2ff' },
     { scene: 'Cadejo', name: 'Noche de Cadejos', blurb: 'Corré del Cadejo Negro hasta que amanezca (3D)', color: '#ff5a3c' },
     { scene: 'Bloques', name: 'Bloques del Mercado', blurb: 'Acomodá sacos y cajas y despachá los pedidos', color: '#ffb4a2' },
+    { scene: 'Soplo', name: 'Sopla el Barrilete', blurb: 'Soplá al micrófono y subí el barrilete en la feria', color: '#ff5fa2' },
 ] as const;
 
 export const Menu = () => {
@@ -104,6 +107,7 @@ export const Menu = () => {
         { texture: createPixelTexture(drawEcoIcon(), { key: 'menu-eco' }), scale: 1 },
         { texture: createPixelTexture(drawCadejoIcon(), { key: 'menu-cadejo' }), scale: 1 },
         { texture: createPixelTexture(drawBloquesIcon(), { key: 'menu-bloques' }), scale: 0.9 },
+        { texture: createPixelTexture(drawSoploIcon(), { key: 'menu-soplo' }), scale: 1 },
     ];
     // a carousel: one game at a time in the middle, its neighbours peeking in at the sides
     const CW = 132;
@@ -135,7 +139,9 @@ export const Menu = () => {
         name.tint = getColor(GAMES[sel]!.color);
         blurb.text = GAMES[sel]!.blurb;
         best.text =
-            sel === 0
+            GAMES[sel]!.scene === 'Soplo'
+                ? 'Récord: ' + (soploStore.state.record || '-') + '   ·   Tardes: ' + soploStore.state.tardes + '/4   ·   Vuelo libre: ' + (soploStore.state.libre ? soploStore.state.libre + ' m' : '-')
+                : sel === 0
                 ? 'Mejor nivel: ' + (memoryStore.state.bestLevel || '-')
                 : sel === 1
                   ? 'Récord: ' + (arcadeStore.state.mitosis || '-')
