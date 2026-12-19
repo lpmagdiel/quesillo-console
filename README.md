@@ -1,10 +1,10 @@
-# Quesillo Console · 23 juegos
+# Quesillo Console · 24 juegos
 
 Emulación de una consola retro usando el motor de juegos [NacatamalOn](https://github.com/nacatamalcore/nacatamalon).
 
 Quesillo Console ([quesilloconsole.com](https://quesilloconsole.com)): una consola de bolsillo en pixel art
 hecha con el motor [NacatamalOn](https://nacatamalon.com/).
-Al encenderla aparece un menú para elegir entre veintitrés juegos:
+Al encenderla aparece un menú para elegir entre veinticuatro juegos:
 
 - **Linfocito T**: eres un linfocito T que recorre el cuerpo humano eliminando virus (todo lo de abajo).
 - **Mitosis**: puzle de bloques que caen, hechos de células. Cada fila completa es tejido que se divide.
@@ -305,13 +305,32 @@ Al encenderla aparece un menú para elegir entre veintitrés juegos:
   `?juego=tuani&jugar` empieza una carrera, `&pista=0..3`, `&piloto=0..5`, `&cc=0..2`, `&auto`
   maneja solo, `&vueltas=N`, `&dios` sin golpes, `&calidad=0..7`, `&perf`, `&mudo`, `&resultado`
   (directo a los resultados) y `&podio`.
+- **Disco de Tortilla**: hockey de mesa para dos. Dos vendedores del mercado juegan en un comal
+  gigante con una tortilla caliente de disco; gana el primero que mete 3, 5 o 7 goles. En el teléfono
+  acostado sobre la mesa cada quien arrastra su mazo en su mitad (multitoque: los dos a la vez; un dedo
+  que empieza fuera de la pantalla mueve el mazo como un touchpad), y en partidas de dos los marcadores
+  y los mensajes de cada mitad están girados hacia su jugador. En la compu Rojo usa W A S D y Azul las
+  flechas, o dos mandos; contra la compu también se juega con el mouse. El mazo tiene física: la
+  velocidad del dedo da la fuerza del golpe y las bandas permiten tiros de efecto. Cuatro mesas: Comal
+  del mercado, Malecón de Granada (viento que cambia y desvía la tortilla, banderas que lo muestran),
+  Volcán Masaya (pozas de lava que la aceleran) y Hielo de raspado (resbalan la tortilla y los mazos).
+  Ingredientes opcionales en el centro, para el último que tocó la tortilla: Chile (el próximo golpe
+  sale picante y rapidísimo), Cuajada (mazo grande), Frijol (la tortilla se divide en dos y cada una
+  cuenta) y Achiote (la portería rival se achica). Modo solo contra tres rivales: Chepito el de los
+  raspados (fácil), Doña Tere la tortillera (normal) y Don Chema, el campeón del mercado (difícil, lee
+  los rebotes y tira de banda). Revancha rápida al terminar. El teléfono vibra en cada golpe y cada gol
+  (Android), suena marimba y un narrador canta los goles con frases nicas (con la voz del navegador
+  cuando la tiene, o solo en letras). Los récords se guardan aparte (`src/arcade/disco-store.ts`).
+  `?juego=disco&jugar` empieza contra la compu, `&rival=0..2`, `&dos` para dos, `&mesa=0..3`,
+  `&goles=3|5|7`, `&sin` sin ingredientes, `&item=chile|cuajada|frijol|achiote` lo saca pronto,
+  `&auto` la compu juega los dos lados, `&fin` directo al final y `&mudo`.
 
 El LED de energía de la consola muestra la batería real del teléfono (rojo, naranja, amarillo,
 verde; parpadea suave mientras carga) con la Battery Status API. Safari (iPhone, Mac) y Firefox no
 la tienen: ahí el LED se queda verde.
 
 En cada juego, START pausa y B en la pausa o en su portada vuelve al menú. `?juego=mitosis`,
-`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga`, `?juego=ascensor`, `?juego=correo`, `?juego=eco`, `?juego=cadejo`, `?juego=bloques`, `?juego=soplo`, `?juego=lava`, `?juego=chicha`, `?juego=brujula`, `?juego=tuani` o `?juego=linfocito` en la dirección saltan el menú.
+`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga`, `?juego=ascensor`, `?juego=correo`, `?juego=eco`, `?juego=cadejo`, `?juego=bloques`, `?juego=soplo`, `?juego=lava`, `?juego=chicha`, `?juego=brujula`, `?juego=tuani`, `?juego=disco` o `?juego=linfocito` en la dirección saltan el menú.
 
 ## Cómo jugar
 
