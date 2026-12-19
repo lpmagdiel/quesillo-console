@@ -1,10 +1,10 @@
-# Quesillo Console · 24 juegos
+# Quesillo Console · 25 juegos
 
 Emulación de una consola retro usando el motor de juegos [NacatamalOn](https://github.com/nacatamalcore/nacatamalon).
 
 Quesillo Console ([quesilloconsole.com](https://quesilloconsole.com)): una consola de bolsillo en pixel art
 hecha con el motor [NacatamalOn](https://nacatamalon.com/).
-Al encenderla aparece un menú para elegir entre veinticuatro juegos:
+Al encenderla aparece un menú para elegir entre veinticinco juegos:
 
 - **Linfocito T**: eres un linfocito T que recorre el cuerpo humano eliminando virus (todo lo de abajo).
 - **Mitosis**: puzle de bloques que caen, hechos de células. Cada fila completa es tejido que se divide.
@@ -324,13 +324,31 @@ Al encenderla aparece un menú para elegir entre veinticuatro juegos:
   `?juego=disco&jugar` empieza contra la compu, `&rival=0..2`, `&dos` para dos, `&mesa=0..3`,
   `&goles=3|5|7`, `&sin` sin ingredientes, `&item=chile|cuajada|frijol|achiote` lo saca pronto,
   `&auto` la compu juega los dos lados, `&fin` directo al final y `&mudo`.
+- **Vuelo del Guardabarranco**: de un solo toque. Chepito, un guardabarranco joven (el ave nacional,
+  con su cola de raquetas), se cayó del nido en un cafetal de Matagalpa y su familia ya bajó a la costa
+  del Pacífico. Cada toque (o A, Espacio, flecha arriba) es un aletazo; la gravedad tira hacia abajo y
+  chocar con algo o tocar el suelo acaba el vuelo. Los obstáculos cambian con el lugar: ramas de cafeto
+  y guaba, postes de luz con transformador, paredes de adobe con ventana, ropa tendida, nubes de
+  tormenta e isletas en el lago, la Chicago de las fiestas con piñatas, palmeras y las rocas de los
+  acantilados. Las brisas de diciembre empujan hacia arriba o hacia abajo y se anuncian con hojas que
+  vuelan; los jocotes sueltos valen +2; cada 50 puntos pasa de día a tarde y a noche, y de noche las
+  luciérnagas alumbran los huecos. Tres modos: Clásico (infinito, solo récord, reinicio con un toque),
+  Ruta al Nido (8 tramos con final: Matagalpa, Sébaco, Ciudad Darío, Tipitapa, el lago, Granada, la
+  costa de Rivas y los acantilados; en tres de ellos Chepito lleva una ramita que pesa y lo hace caer
+  más rápido; medalla de bronce al llegar, plata con 3 jocotes y oro con los 5) y Duelo de Ramas (dos
+  en un teléfono: cada quien toca su mitad de la pantalla, mismos obstáculos, gana el que llega más
+  lejos; en la compu W/Espacio contra flecha arriba/L, o dos mandos). Los récords se guardan aparte
+  (`src/arcade/guarda-store.ts`). `?juego=guardabarranco&jugar` empieza en Clásico, `&ruta=1..8` ese
+  tramo, `&duelo`, `&auto` vuela solo, `&dios` sin choques, `&puntos=N` empieza con esos puntos,
+  `&brisa` brisa en cada obstáculo, `&fin` directo al final de la partida, `&final` el final de la
+  historia y `&mudo`.
 
 El LED de energía de la consola muestra la batería real del teléfono (rojo, naranja, amarillo,
 verde; parpadea suave mientras carga) con la Battery Status API. Safari (iPhone, Mac) y Firefox no
 la tienen: ahí el LED se queda verde.
 
 En cada juego, START pausa y B en la pausa o en su portada vuelve al menú. `?juego=mitosis`,
-`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga`, `?juego=ascensor`, `?juego=correo`, `?juego=eco`, `?juego=cadejo`, `?juego=bloques`, `?juego=soplo`, `?juego=lava`, `?juego=chicha`, `?juego=brujula`, `?juego=tuani`, `?juego=disco` o `?juego=linfocito` en la dirección saltan el menú.
+`?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga`, `?juego=ascensor`, `?juego=correo`, `?juego=eco`, `?juego=cadejo`, `?juego=bloques`, `?juego=soplo`, `?juego=lava`, `?juego=chicha`, `?juego=brujula`, `?juego=tuani`, `?juego=disco`, `?juego=guardabarranco` o `?juego=linfocito` en la dirección saltan el menú.
 
 ## Cómo jugar
 
