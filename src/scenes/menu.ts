@@ -37,6 +37,8 @@ import { drawTuaniIcon } from '../arcade/tuani-icon';
 import { tuaniStore } from '../arcade/tuani-store';
 import { drawDiscoIcon } from '../arcade/disco-icon';
 import { discoStore } from '../arcade/disco-store';
+import { drawGuardaIcon } from '../arcade/guarda-icon';
+import { guardaStore } from '../arcade/guarda-store';
 import { useArcadeInput } from '../arcade/input';
 import { arcadeStore, menuChoice } from '../arcade/store';
 import { memoryStore } from '../store';
@@ -82,6 +84,7 @@ const GAMES = [
     { scene: 'Brujula', name: 'Brújula del Corsario', blurb: 'Girá con el teléfono y buscá cofres en el lago', color: '#38d9a9' },
     { scene: 'Tuani', name: 'Copa Tuani', blurb: 'Carreras de karts: derrapá, reventá piñatas y ganá (3D)', color: '#ffd040' },
     { scene: 'Disco', name: 'Disco de Tortilla', blurb: 'Hockey de mesa con una tortilla, para dos', color: '#ff9a50' },
+    { scene: 'Guardabarranco', name: 'Guardabarranco', blurb: 'Vuelo de un toque: llevá a Chepito hasta el nido', color: '#4ef0f0' },
 ] as const;
 
 export const Menu = () => {
@@ -127,6 +130,7 @@ export const Menu = () => {
         { texture: createPixelTexture(drawBrujulaIcon(), { key: 'menu-brujula' }), scale: 0.95 },
         { texture: createPixelTexture(drawTuaniIcon(), { key: 'menu-tuani' }), scale: 1 },
         { texture: createPixelTexture(drawDiscoIcon(), { key: 'menu-disco' }), scale: 1 },
+        { texture: createPixelTexture(drawGuardaIcon(), { key: 'menu-guardabarranco' }), scale: 1 },
     ];
     // a carousel: one game at a time in the middle, its neighbours peeking in at the sides
     const CW = 132;
@@ -204,6 +208,8 @@ export const Menu = () => {
                                                         ? 'Copas: ' + tuaniStore.state.copas.reduce((a, b) => a + b, 0) + '   ·   Victorias: ' + (tuaniStore.state.victorias || '-')
                                                         : GAMES[sel]!.scene === 'Disco'
                                                           ? 'Rivales vencidos: ' + discoStore.state.vencidos.filter(Boolean).length + '/3   ·   Partidas: ' + (discoStore.state.partidas || '-')
+                                                        : GAMES[sel]!.scene === 'Guardabarranco'
+                                                          ? 'Récord: ' + (guardaStore.state.record || '-') + '   ·   Ruta: ' + guardaStore.state.medallas.filter((x) => x > 0).length + '/8   ·   Oros: ' + guardaStore.state.medallas.filter((x) => x >= 3).length
                                                         : 'Récord: ' + (brujulaStore.state.record || '-') + '   ·   Islas: ' + brujulaStore.state.etapas + '/5' + (brujulaStore.state.etapas >= 5 ? '   ·   ¡Campana encontrada!' : '');
         dots.forEach((d, i) => (d.tint = getColor(i === sel ? GAMES[sel]!.color : '#4a4460')));
     };

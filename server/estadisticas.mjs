@@ -128,7 +128,7 @@ const navegadorDe = (ua) =>
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|whatsapp|telegram|curl|wget|python|node-fetch|axios/i;
 
 /** The games the console has (src/cartuchos.ts), so nothing else can be counted as one. */
-const JUEGOS = new Set(['linfocito', 'mitosis', 'tanquetas', 'robanavidad', 'volcanazo', 'carreta', 'comando', 'alvuelo', 'salceniza', 'chocoyos', 'raya', 'toro', 'fritanga', 'ascensor', 'correo', 'eco', 'cadejo', 'bloques', 'soplo', 'lava', 'chicha', 'brujula', 'tuani', 'disco']);
+const JUEGOS = new Set(['linfocito', 'mitosis', 'tanquetas', 'robanavidad', 'volcanazo', 'carreta', 'comando', 'alvuelo', 'salceniza', 'chocoyos', 'raya', 'toro', 'fritanga', 'ascensor', 'correo', 'eco', 'cadejo', 'bloques', 'soplo', 'lava', 'chicha', 'brujula', 'tuani', 'disco', 'guardabarranco']);
 const texto = (v, max = 40) => (typeof v === 'string' ? v.replace(/[^\w.\-:áéíóúñ ]/gi, '').slice(0, max) : '');
 
 /** The last few minutes of visits, to show how many people are playing now. */
