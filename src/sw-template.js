@@ -18,7 +18,10 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
     const req = event.request;
-    if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+    const url = new URL(req.url);
+    if (req.method !== 'GET' || url.origin !== location.origin) return;
+    // the admin dashboard and its data are never cached (nor saved as the console's page)
+    if (/^\/(admin|api)(\/|$)/.test(url.pathname)) return;
     // pages (also ?juego=... or ?movil): network first, the cached console when offline
     if (req.mode === 'navigate') {
         event.respondWith(

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#0b0710" />
+<title>Quesillo · Panel de visitas</title>
+<link rel="icon" href="/favicon-32.png" />
+<style>
+  :root {
+    color-scheme: dark;
+    --fondo: #0b0710;
+    --panel: #120a1c;
+    --borde: #2c283c;
+    --texto: #f1ecf7;
+    --texto-2: #a8a0b8;
+    --rejilla: #2a2238;
+    --serie: #ffd43b;      /* one hue: every bar here is a magnitude */
+    --serie-suave: #6b5a1c;
+    --acento: #a8c8dc;
+    font: 14px/1.4 ui-monospace, 'Cascadia Mono', 'Courier New', monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); }
+  header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 20px; background: var(--fondo); border-bottom: 2px solid var(--borde); }
+  h1 { margin: 0; font-size: 20px; letter-spacing: 3px; color: var(--serie); text-shadow: 2px 2px 0 #3a1030; }
+  h1 small { display: block; font-size: 11px; letter-spacing: 2px; color: var(--acento); text-shadow: none; }
+  .periodos { display: flex; gap: 4px; margin-left: auto; }
+  .periodos button { font: inherit; white-space: nowrap; padding: 6px 10px; color: var(--texto-2); background: var(--panel); border: 2px solid var(--borde); cursor: pointer; }
+  .periodos button[aria-pressed='true'] { color: var(--fondo); background: var(--serie); border-color: var(--serie); }
+  .periodos button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+  main { max-width: 1200px; margin: 0 auto; padding: 20px; display: grid; gap: 16px; grid-template-columns: repeat(12, 1fr); }
+  .tarjeta { grid-column: span 12; background: var(--panel); border: 2px solid var(--borde); padding: 16px; min-width: 0; }
+  .tarjeta h2 { margin: 0 0 12px; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--texto-2); font-weight: normal; }
+  .m6 { grid-column: span 6; } .m4 { grid-column: span 4; } .m3 { grid-column: span 3; }
+  @media (max-width: 900px) { .m6, .m4 { grid-column: span 12; } .m3 { grid-column: span 6; } }
+  @media (max-width: 520px) { .m3 { grid-column: span 12; } main { padding: 12px; gap: 12px; } header { padding: 12px; } .periodos { margin-left: 0; } .periodos button { padding: 6px 7px; font-size: 12px; } .kpis { gap: 12px; } .kpi .num { font-size: 26px; } }
+  .kpis { grid-column: span 12; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .kpi { background: var(--panel); border: 2px solid var(--borde); padding: 14px 16px; }
+  .kpi .etq { font-size: 12px; color: var(--texto-2); }
+  .kpi .num { font-size: 32px; font-weight: bold; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi .sub { font-size: 12px; color: var(--texto-2); margin-top: 2px; }
+  .kpi.vivo .num::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 8px; background: #3ddc84; vertical-align: middle; animation: latido 2s infinite; }
+  @keyframes latido { 50% { opacity: .3; } }
+  @media (prefers-reduced-motion: reduce) { .kpi.vivo .num::before { animation: none; } }
+  svg { display: block; width: 100%; overflow: visible; }
+  svg text { fill: var(--texto-2); font: 11px ui-monospace, 'Courier New', monospace; }
+  .rejilla line { stroke: var(--rejilla); stroke-width: 1; }
+  .barra { fill: var(--serie); }
+  .barra.tenue { fill: var(--serie-suave); }
+  .golpe { fill: transparent; cursor: default; }
+  .golpe:hover + .barra, .barra.activa { fill: #fff3b0; }
+  .lista { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .lista li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; }
+  .lista .nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lista .valor { font-variant-numeric: tabular-nums; color: var(--texto); text-align: right; }
+  .lista .valor small { color: var(--texto-2); margin-left: 6px; }
+  .lista .pista { grid-column: 1 / -1; height: 6px; background: var(--rejilla); }
+  .lista .pista i { display: block; height: 100%; background: var(--serie); border-radius: 0 3px 3px 0; min-width: 2px; }
+  .vacio { color: var(--texto-2); font-style: italic; }
+  .mas { margin-top: 10px; font: inherit; font-size: 12px; color: var(--acento); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+  #tip { position: fixed; z-index: 5; pointer-events: none; padding: 8px 10px; background: #000; border: 2px solid var(--serie); font-size: 12px; white-space: nowrap; display: none; }
+  #tip b { color: var(--serie); }
+  footer { max-width: 1200px; margin: 0 auto; padding: 0 20px 30px; color: var(--texto-2); font-size: 12px; }
+  footer a { color: var(--acento); }
+  #error { grid-column: span 12; display: none; padding: 12px 16px; border: 2px solid #ff6b6b; color: #ff6b6b; background: var(--panel); }
+  .tabla-dias { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 12px; margin-top: 10px; }
+  .tabla-dias th, .tabla-dias td { padding: 4px 8px; text-align: right; border-bottom: 1px solid var(--rejilla); }
+  .tabla-dias th:first-child, .tabla-dias td:first-child { text-align: left; }
+  details summary { cursor: pointer; color: var(--acento); font-size: 12px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>QUESILLO<small>panel de visitas</small></h1>
+  <div class="periodos" role="group" aria-label="Período">
+    <button data-dias="1">Hoy</button>
+    <button data-dias="7">7 días</button>
+    <button data-dias="30">30 días</button>
+    <button data-dias="90">90 días</button>
+    <button data-dias="365">1 año</button>
+  </div>
+</header>
+
+<main>
+  <div id="error"></div>
+  <section class="kpis" aria-label="Resumen">
+    <div class="kpi vivo"><div class="etq">Ahora</div><div class="num" id="k-ahora">–</div><div class="sub">visitas en los últimos 15 min</div></div>
+    <div class="kpi"><div class="etq">Visitantes</div><div class="num" id="k-visitantes">–</div><div class="sub" id="k-visitantes-sub"></div></div>
+    <div class="kpi"><div class="etq">Visitantes nuevos</div><div class="num" id="k-nuevos">–</div><div class="sub" id="k-nuevos-sub"></div></div>
+    <div class="kpi"><div class="etq">Visitas (cargas)</div><div class="num" id="k-visitas">–</div><div class="sub" id="k-visitas-sub"></div></div>
+    <div class="kpi"><div class="etq">Juegos abiertos</div><div class="num" id="k-juegos">–</div><div class="sub" id="k-juegos-sub"></div></div>
+  </section>
+
+  <section class="tarjeta" id="t-dias">
+    <h2 id="titulo-grafico">Visitantes por día</h2>
+    <div id="g-dias"></div>
+    <details><summary>Ver como tabla</summary><div id="tabla-dias"></div></details>
+  </section>
+
+  <section class="tarjeta m6"><h2>Países</h2><div id="l-paises"></div></section>
+  <section class="tarjeta m6"><h2>Juegos más abiertos</h2><div id="l-juegos"></div></section>
+
+  <section class="tarjeta"><h2>Visitas por hora del día <span id="zona"></span></h2><div id="g-horas"></div></section>
+
+  <section class="tarjeta m3"><h2>Dispositivo</h2><div id="l-dispositivo"></div></section>
+  <section class="tarjeta m3"><h2>Sistema</h2><div id="l-sistema"></div></section>
+  <section class="tarjeta m3"><h2>Navegador</h2><div id="l-navegador"></div></section>
+  <section class="tarjeta m3"><h2>Consola instalada (app)</h2><div id="l-app"></div></section>
+  <section class="tarjeta m3"><h2>Motor gráfico</h2><div id="l-render"></div></section>
+  <section class="tarjeta m3"><h2>Idioma</h2><div id="l-idioma"></div></section>
+  <section class="tarjeta m3"><h2>Llegan desde</h2><div id="l-origen"></div></section>
+  <section class="tarjeta m3"><h2>Ancho de pantalla</h2><div id="l-pantalla"></div></section>
+</main>
+
+<footer>
+  <p>Solo se guardan conteos por día: ninguna IP, cookie ni identificador. Países, dispositivos y el resto cuentan a cada visitante una vez al día; "visitas" cuenta cada vez que se abre la consola. No se cuentan los navegadores que piden no ser rastreados ni los bots conocidos.</p>
+  <p id="geo-nota"></p>
+</footer>
+
+<div id="tip" role="tooltip"></div>
+
+<script>
+'use strict';
+const JUEGOS = {
+  linfocito: 'Linfocito', mitosis: 'Mitosis', tanquetas: 'Tanquetas', robanavidad: 'Robanavidad', volcanazo: 'Volcanazo',
+  carreta: 'Carreta Nahualt', comando: 'Comando Pitahaya', alvuelo: 'Nacatamales al Vuelo', salceniza: 'Sal y Ceniza',
+  chocoyos: 'Chocoyos en Fila', raya: 'Jocotes en Raya', toro: 'Toros Mecánicos', fritanga: 'Fritanga Express',
+  ascensor: 'El último ascensor', correo: 'Correo Fantasma', eco: 'Eco', cadejo: 'Noche de Cadejos', bloques: 'Bloques del Mercado',
+  soplo: 'Sopla el Barrilete', lava: 'Laberinto de Lava', chicha: 'Agitá la Chicha', brujula: 'Brújula del Corsario', tuani: 'Copa Tuani', disco: 'Disco de Tortilla',
+};
+const nombrePais = (() => { try { const d = new Intl.DisplayNames(['es'], { type: 'region' }); return (c) => { try { return d.of(c); } catch { return c; } }; } catch { return (c) => c; } })();
+const nombreIdioma = (() => { try { const d = new Intl.DisplayNames(['es'], { type: 'language' }); return (c) => { try { return d.of(c); } catch { return c; } }; } catch { return (c) => c; } })();
+const bandera = (c) => /^[A-Z]{2}$/.test(c) ? String.fromCodePoint(...[...c].map((l) => 0x1f1a5 + l.charCodeAt(0))) + ' ' : '';
+const fmt = new Intl.NumberFormat('es');
+const n = (x) => fmt.format(x);
+const pct = (x, t) => t ? (x / t * 100).toFixed(x / t < 0.1 ? 1 : 0) + '%' : '';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const fechaCorta = (f) => { const [, m, d] = f.split('-'); return `${+d}/${+m}`; };
+const fechaLarga = (f) => new Date(f + 'T12:00:00Z').toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+// ---- tooltip ----
+const tip = $('tip');
+const mostrarTip = (html, x, y) => {
+  tip.innerHTML = html; tip.style.display = 'block';
+  const r = tip.getBoundingClientRect();
+  tip.style.left = Math.min(innerWidth - r.width - 8, Math.max(8, x - r.width / 2)) + 'px';
+  tip.style.top = Math.max(8, y - r.height - 12) + 'px';
+};
+const ocultarTip = () => (tip.style.display = 'none');
+
+// ---- bar chart over time (days or hours): one series, one axis ----
+const ticksBonitos = (max) => {
+  if (max <= 0) return [0, 1];
+  const paso0 = max / 4, mag = 10 ** Math.floor(Math.log10(paso0));
+  const paso = [1, 2, 5, 10].map((m) => m * mag).find((p) => p >= paso0);
+  const out = []; for (let v = 0; v <= max + paso * 0.001; v += paso) out.push(Math.round(v)); if (out[out.length - 1] < max) out.push(out[out.length - 1] + paso);
+  return [...new Set(out.map((v) => Math.max(v, 0)))];
+};
+const columnas = (cont, datos, { etiqueta, cada, tip: tipHtml, alto = 220, tenue }) => {
+  const W = Math.max(cont.clientWidth, 280), H = alto, izq = 36, abajo = 22, arriba = 8;
+  const max = Math.max(1, ...datos.map((d) => d.v));
+  const ticks = ticksBonitos(max), top = ticks[ticks.length - 1] || 1;
+  const ancho = (W - izq) / datos.length, gap = Math.min(2, ancho * 0.25), bw = Math.max(1, ancho - gap);
+  const y = (v) => arriba + (H - arriba - abajo) * (1 - v / top);
+  let s = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(cont.dataset.titulo || '')}"><g class="rejilla">`;
+  for (const t of ticks) s += `<line x1="${izq}" x2="${W}" y1="${y(t)}" y2="${y(t)}"/><text x="${izq - 6}" y="${y(t) + 4}" text-anchor="end">${n(t)}</text>`;
+  s += '</g>';
+  datos.forEach((d, i) => {
+    const x = izq + i * ancho + gap / 2, yy = y(d.v), h = Math.max(0, H - abajo - yy);
+    const r = Math.min(4, bw / 2, h);
+    // the data end is rounded, the baseline is square
+    const path = h > 0 ? `M${x},${H - abajo}V${yy + r}Q${x},${yy} ${x + r},${yy}H${x + bw - r}Q${x + bw},${yy} ${x + bw},${yy + r}V${H - abajo}Z` : '';
+    s += `<rect class="golpe" data-i="${i}" x="${izq + i * ancho}" y="${arriba}" width="${ancho}" height="${H - arriba}"/>`;
+    s += `<path class="barra${tenue && tenue(d, i) ? ' tenue' : ''}" d="${path}"/>`;
+    if (i % cada === 0) s += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${esc(etiqueta(d, i))}</text>`;
+  });
+  s += '</svg>';
+  cont.innerHTML = s;
+  cont.querySelectorAll('.golpe').forEach((g) => {
+    const i = +g.dataset.i;
+    const mover = (e) => mostrarTip(tipHtml(datos[i], i), e.clientX, e.clientY);
+    g.addEventListener('pointermove', mover);
+    g.addEventListener('pointerdown', mover);
+    g.addEventListener('pointerleave', ocultarTip);
+  });
+};
+
+// ---- ranked lists (they double as their own table) ----
+const lista = (cont, mapa, { nombre = (k) => k, max = 8 } = {}) => {
+  const filas = Object.entries(mapa || {}).sort((a, b) => b[1] - a[1]);
+  const total = filas.reduce((s, [, v]) => s + v, 0);
+  if (!filas.length) { cont.innerHTML = '<p class="vacio">Todavía no hay datos.</p>'; return; }
+  const pintar = (todas) => {
+    const vis = todas ? filas : filas.slice(0, max);
+    const top = filas[0][1];
+    cont.innerHTML = `<ul class="lista">${vis.map(([k, v]) => `<li title="${esc(nombre(k))}: ${n(v)} (${pct(v, total)})"><span class="nombre">${esc(nombre(k))}</span><span class="valor">${n(v)}<small>${pct(v, total)}</small></span><span class="pista"><i style="width:${(v / top * 100).toFixed(1)}%"></i></span></li>`).join('')}</ul>` +
+      (filas.length > max ? `<button class="mas">${todas ? 'Ver menos' : `Ver ${filas.length - max} más`}</button>` : '');
+    cont.querySelector('.mas')?.addEventListener('click', () => pintar(!todas));
+  };
+  pintar(false);
+};
+
+// ---- loading ----
+let dias = Number(new URLSearchParams(location.search).get('dias')) || Number(localStorage.getItem('quesillo-admin-dias')) || 30;
+let ultimo = null;
+const botones = document.querySelectorAll('.periodos button');
+const marcarPeriodo = () => botones.forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.dias === dias)));
+botones.forEach((b) => b.addEventListener('click', () => { dias = +b.dataset.dias; localStorage.setItem('quesillo-admin-dias', dias); marcarPeriodo(); cargar(); }));
+marcarPeriodo();
+
+const pintar = (d) => {
+  ultimo = d;
+  const t = d.total, periodo = dias === 1 ? 'hoy' : `en ${dias} días`;
+  const promedio = (k) => dias > 1 ? `· ${n(Math.round(t[k] / dias))} al día` : '';
+  $('k-ahora').textContent = n(d.recientes);
+  $('k-visitantes').textContent = n(t.visitantes); $('k-visitantes-sub').textContent = `${periodo} ${promedio('visitantes')}`;
+  $('k-nuevos').textContent = n(t.nuevos); $('k-nuevos-sub').textContent = t.visitantes ? `${pct(t.nuevos, t.visitantes)} de los visitantes` : periodo;
+  $('k-visitas').textContent = n(t.visitas); $('k-visitas-sub').textContent = t.visitantes ? `${(t.visitas / t.visitantes).toFixed(1)} por visitante` : periodo;
+  $('k-juegos').textContent = n(t.juegos); $('k-juegos-sub').textContent = t.visitas ? `${(t.juegos / t.visitas).toFixed(1)} por visita` : periodo;
+
+  const gd = $('g-dias');
+  if (dias === 1) {
+    // "today": the day chart becomes the hour chart of today
+    $('titulo-grafico').textContent = 'Visitas de hoy por hora';
+    const h = d.hoyDatos.horas.map((v, i) => ({ v, i }));
+    columnas(gd, h, { etiqueta: (x) => String(x.i), cada: innerWidth < 600 ? 3 : 1, tip: (x) => `<b>${x.i}:00–${x.i}:59</b><br>${n(x.v)} visitas` });
+  } else {
+    $('titulo-grafico').textContent = 'Visitantes por día';
+    const pd = d.porDia.map((x) => ({ ...x, v: x.visitantes }));
+    const cada = Math.ceil(pd.length / Math.max(4, Math.floor(gd.clientWidth / 56)));
+    columnas(gd, pd, {
+      etiqueta: (x) => fechaCorta(x.dia), cada,
+      tenue: (x) => x.dia === d.hoy, // today is still filling up
+      tip: (x) => `<b>${esc(fechaLarga(x.dia))}${x.dia === d.hoy ? ' (hoy, en curso)' : ''}</b><br>${n(x.visitantes)} visitantes · ${n(x.nuevos)} nuevos<br>${n(x.visitas)} visitas · ${n(x.juegos)} juegos abiertos`,
+    });
+  }
+  $('tabla-dias').innerHTML = `<table class="tabla-dias"><thead><tr><th>Día</th><th>Visitantes</th><th>Nuevos</th><th>Visitas</th><th>Juegos</th></tr></thead><tbody>${
+    d.porDia.slice().reverse().map((x) => `<tr><td>${esc(fechaLarga(x.dia))}</td><td>${n(x.visitantes)}</td><td>${n(x.nuevos)}</td><td>${n(x.visitas)}</td><td>${n(x.juegos)}</td></tr>`).join('')}</tbody></table>`;
+
+  lista($('l-paises'), t.paises, { nombre: (c) => c === '??' ? 'Desconocido' : c === 'otros' ? 'Otros' : bandera(c) + nombrePais(c), max: 10 });
+  lista($('l-juegos'), t.porJuego, { nombre: (j) => JUEGOS[j] || j, max: 10 });
+  $('zona').textContent = `(hora de ${d.zona.split('/').pop().replace(/_/g, ' ')})`;
+  columnas($('g-horas'), t.horas.map((v, i) => ({ v, i })), { alto: 160, etiqueta: (x) => String(x.i), cada: innerWidth < 600 ? 3 : 1, tip: (x) => `<b>${x.i}:00–${x.i}:59</b><br>${n(x.v)} visitas (${pct(x.v, t.visitas)})` });
+  for (const k of ['dispositivo', 'sistema', 'navegador', 'app', 'render', 'pantalla']) lista($('l-' + k), t[k], { max: 6 });
+  lista($('l-idioma'), t.idioma, { nombre: (c) => c === '??' ? 'Desconocido' : c === 'otros' ? 'Otros' : nombreIdioma(c), max: 6 });
+  lista($('l-origen'), t.origen, { nombre: (o) => o === 'directo' ? 'Directo / app' : o, max: 6 });
+  $('geo-nota').innerHTML = (d.desde ? `Contando desde el ${esc(fechaLarga(d.desde))}. ` : '') +
+    (d.geo ? `Países: <a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a> (base del ${esc(d.geo.fecha)}, CC BY 4.0).` : 'Sin base de países en el servidor: se ven como "Desconocido".');
+};
+
+const cargar = async () => {
+  try {
+    const r = await fetch(`/api/estadisticas?dias=${dias}`, { cache: 'no-store', credentials: 'same-origin' });
+    if (!r.ok) throw new Error(r.status === 401 ? 'La sesión expiró: recarga la página para volver a entrar.' : 'El servidor respondió ' + r.status);
+    $('error').style.display = 'none';
+    pintar(await r.json());
+  } catch (e) {
+    $('error').textContent = 'No se pudieron cargar las estadísticas. ' + e.message;
+    $('error').style.display = 'block';
+  }
+};
+cargar();
+setInterval(() => document.visibilityState === 'visible' && cargar(), 60_000);
+let redim; addEventListener('resize', () => { clearTimeout(redim); redim = setTimeout(() => ultimo && pintar(ultimo), 150); });
+</script>
+</body>
+</html>

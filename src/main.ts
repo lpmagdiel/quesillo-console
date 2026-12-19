@@ -7,6 +7,7 @@ import { Menu } from './scenes/menu';
 import { Cargando } from './scenes/cargando';
 import { avance, cargarCartucho, cartuchoDe, escenasDeCartuchos } from './cartuchos';
 import { errorDeCarga, mostrarAvance, ocultarCarga } from './pantalla-carga';
+import { contarJuego, contarVisita } from './estadisticas';
 
 // The immune memory is saved in the browser: load it before the first scene.
 await memoryStore.load();
@@ -28,6 +29,7 @@ const start = nivel > 0 ? 'Level' : first;
 // Starting straight in a game: download it first, under the page's loading bar.
 const id = cartuchoDe(start);
 if (id) {
+    contarJuego(id);
     const timer = setInterval(() => mostrarAvance(avance[id] ?? 0, 'Cargando juego…'), 50);
     await cargarCartucho(id).finally(() => clearInterval(timer));
 }
@@ -57,6 +59,7 @@ const game = createGame('#app', {
 
 game.on('ready', () => {
     ocultarCarga();
+    contarVisita((window as Window & { __render?: string }).__render ?? '');
     // An installable app (PWA): the service worker keeps the console playable offline. It is
     // registered once the console is up, so caching every game never slows the first load.
     if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('./sw.js').catch(() => {});

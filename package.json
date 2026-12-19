@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "estadisticas": "node server/estadisticas.mjs",
     "check:maps": "node --experimental-strip-types scripts/check-maps.ts",
     "check:lava": "node --experimental-strip-types scripts/check-lava.ts",
     "check:tuani": "node --experimental-strip-types scripts/check-tuani.ts"
