@@ -247,22 +247,57 @@ export const Disco = () => {
     };
     findVoice();
     if (synth) synth.onvoiceschanged = findVoice;
+    // Safari on the iPhone only lets a page speak once speech has started inside a tap (not from
+    // the game loop, a frame later): the first touch or key says a silent word to unlock it.
+    let unlocked = false;
+    const unlock = () => {
+        if (unlocked || !synth) return;
+        unlocked = true;
+        try {
+            const u = new SpeechSynthesisUtterance(' ');
+            u.volume = 0;
+            u.lang = 'es-MX';
+            synth.speak(u);
+        } catch {
+            /* nothing to unlock */
+        }
+    };
+    const gesture = { capture: true, passive: true } as const;
+    for (const type of ['touchend', 'click', 'keydown'] as const) addEventListener(type, unlock, gesture);
+    /** The words being said: kept so Safari doesn't drop them before they end. */
+    let saying: SpeechSynthesisUtterance | null = null;
+    let sayTimer = 0;
     const speak = (text: string) => {
         if (!synth || MUTE || !discoStore.state.voz) return;
+        // Safari fills its list of voices late and doesn't always say so
+        if (!voice) findVoice();
         try {
-            synth.cancel();
             const u = new SpeechSynthesisUtterance(text.replace(/¡|!/g, ''));
             u.lang = voice?.lang ?? 'es-MX';
             if (voice) u.voice = voice;
             u.rate = 1.15;
             u.pitch = 1.15;
-            synth.speak(u);
+            u.volume = 1;
+            u.onend = () => saying === u && (saying = null);
+            saying = u;
+            // Safari drops words spoken right after cancel(), and can be left paused
+            clearTimeout(sayTimer);
+            const go = () => {
+                synth.resume();
+                synth.speak(u);
+            };
+            if (synth.speaking || synth.pending) {
+                synth.cancel();
+                sayTimer = window.setTimeout(go, 80);
+            } else go();
         } catch {
             /* no voice here: the words still show */
         }
     };
     useCleanup(() => {
         marcarJuego(null);
+        for (const type of ['touchend', 'click', 'keydown'] as const) removeEventListener(type, unlock, gesture);
+        clearTimeout(sayTimer);
         if (synth) {
             synth.onvoiceschanged = null;
             synth.cancel();
