@@ -422,3 +422,32 @@ docker run -p 8080:80 quesillo-console   # http://localhost:8080
 En Dokploy: crear una aplicación, origen GitHub `lpmagdiel/quesillo-console` rama `main`,
 tipo de build **Dockerfile**, puerto del contenedor **80**, dominio `quesilloconsole.com` con
 HTTPS (Let's Encrypt) y Deploy. Activa "Auto Deploy" para desplegar en cada push.
+
+## Panel de visitas (`/admin`)
+
+`quesilloconsole.com/admin` muestra cuántos visitantes entran, de qué país, qué juegos abren, desde
+qué dispositivo, sistema y navegador, si tienen la consola instalada, WebGPU o WebGL2, idioma, de
+dónde llegan y a qué hora, por día (hoy, 7, 30, 90 días o un año) y cuántas visitas hubo en los
+últimos 15 minutos.
+
+- **Sin costo para la consola**: después de que la consola aparece en pantalla, en un momento libre
+  del navegador, se manda un único aviso con `navigator.sendBeacon` (unos 150 bytes, en segundo
+  plano, nunca hace esperar a nada) y otro cuando se abre un juego (`src/estadisticas.ts`). El panel
+  es una página aparte que la consola no descarga ni guarda en el service worker.
+- **Anónimo**: el servidor (`server/estadisticas.mjs`, Node sin dependencias, en el mismo contenedor
+  que nginx) solo guarda conteos por día en `/data/estadisticas.json`. La IP solo se usa en memoria
+  para saber el país (base gratuita de [DB-IP](https://db-ip.com), CC BY 4.0, que se descarga al
+  construir la imagen) y no se guarda nunca. No usa cookies. No cuenta bots conocidos ni navegadores
+  con "no rastrear" activado.
+
+En Dokploy, en la aplicación:
+
+1. **Environment**: `ADMIN_PASSWORD=<una contraseña>` (sin ella el panel queda cerrado). Opcional:
+   `TZ_ESTADISTICAS` (zona horaria de los días y las horas, por defecto `America/Managua`).
+2. **Advanced > Volumes**: un volumen montado en `/data`, para que los conteos sobrevivan a cada deploy.
+3. Deploy. El panel pide usuario y contraseña: el usuario puede ser cualquiera.
+
+En desarrollo: `pnpm estadisticas` en otra terminal (con `ADMIN_PASSWORD=...`) y `pnpm dev`; Vite
+le pasa `/api` y `/admin`. La consola en desarrollo solo cuenta con `?estadisticas` en la dirección.
+Para ver países en local, pon `dbip-country.mmdb` (de `npm pack @ip-location-db/dbip-country-mmdb`)
+en `server/geo/`.

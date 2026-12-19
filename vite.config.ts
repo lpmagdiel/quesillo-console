@@ -81,4 +81,6 @@ export default defineConfig({
     esbuild: { target: 'es2022' },
     optimizeDeps: { esbuildOptions: { target: 'es2022' } },
     plugins: [loadManifest(), serviceWorker()],
+    // `pnpm estadisticas` in another terminal serves the dashboard and counts visits in dev too
+    server: { proxy: { '/api': 'http://127.0.0.1:3001', '/admin': 'http://127.0.0.1:3001' } },
 });

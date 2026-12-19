@@ -14,6 +14,11 @@ const renderer = async () => {
 };
 
 renderer()
+    .then((render) => {
+        // the dashboard counts which renderer visitors get (src/estadisticas.ts)
+        (window as Window & { __render?: string }).__render = render;
+        return render;
+    })
     .then((render) => descargar(['main', render], (p) => mostrarAvance(p * 0.95)))
     .then(() => import('./main'))
     .catch((error: unknown) => {
