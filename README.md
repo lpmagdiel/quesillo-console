@@ -332,6 +332,11 @@ la tienen: ahí el LED se queda verde.
 En cada juego, START pausa y B en la pausa o en su portada vuelve al menú. `?juego=mitosis`,
 `?juego=tanquetas`, `?juego=robanavidad`, `?juego=volcanazo`, `?juego=carreta`, `?juego=comando`, `?juego=alvuelo`, `?juego=salceniza`, `?juego=chocoyos`, `?juego=raya`, `?juego=toro`, `?juego=fritanga`, `?juego=ascensor`, `?juego=correo`, `?juego=eco`, `?juego=cadejo`, `?juego=bloques`, `?juego=soplo`, `?juego=lava`, `?juego=chicha`, `?juego=brujula`, `?juego=tuani`, `?juego=disco` o `?juego=linfocito` en la dirección saltan el menú.
 
+## Ideas de juegos
+
+Las ideas para próximos juegos, cada una con su guion (historia, mecánicas, controles y fases), están en
+[docs/ideas-de-juegos.md](docs/ideas-de-juegos.md).
+
 ## Cómo jugar
 
 ```bash
